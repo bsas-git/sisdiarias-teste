@@ -1,0 +1,1181 @@
+{
+  "systemConfig": {
+    "fuelQuotaDefaultValue": 100.0,
+    "fuelMaxQuotasPerTrip": 10,
+    "combustivelMinCotasJustificativa": 1,
+    "fuelRequireJustification": true,
+    "exibirDeslocamentoVeiculo": true,
+    "identifierRule": {
+      "prefix": "DIA-",
+      "nextNumber": 32,
+      "digits": 4,
+      "suffix": "/{ANO}",
+      "zerarSequencialPorAno": true,
+      "ultimoAnoSequencial": 2026
+    },
+    "fuelHistory": [
+      {
+        "date": "01/11/2026 08:00:00",
+        "user": "ADMINISTRADOR GERAL",
+        "role": "Administrador",
+        "oldValue": 100.0,
+        "newValue": 100.0,
+        "maxQuotas": 10
+      }
+    ],
+    "brand": {
+      "systemName": "SisDiárias",
+      "companyName": "Companhia de Infraestrutura e Serviços de Alagoas S/A",
+      "cnpj": "12.345.678/0001-99",
+      "address": "Av. Fernandes Lima, 1200 — Farol, Maceió/AL",
+      "contact": "(82) 3315-0000 • diarias@empresa.al.gov.br",
+      "primaryColor": "#1d4ed8",
+      "logoDataUrl": ""
+    }
+  },
+  "rolePermissions": {
+    "administrador": {
+      "dashboard": true,
+      "emitir_terceiros": true,
+      "editar_id_viagem": true,
+      "aprovar_diretoria": true,
+      "cancelar_diaria": true,
+      "ajustes_acesso": true,
+      "ajustes_terceiros": true,
+      "ajustes_reincidencia": true,
+      "relatorios": true,
+      "historico_todos": true,
+      "calendario_todos_setores": true,
+      "cadastros_base": true,
+      "config_combustivel": true,
+      "config_sistema": true
+    },
+    "gestor": {
+      "dashboard": true,
+      "emitir_terceiros": true,
+      "editar_id_viagem": false,
+      "aprovar_diretoria": false,
+      "cancelar_diaria": true,
+      "ajustes_acesso": true,
+      "ajustes_terceiros": true,
+      "ajustes_reincidencia": true,
+      "relatorios": true,
+      "historico_todos": true,
+      "calendario_todos_setores": true,
+      "cadastros_base": false,
+      "config_combustivel": true,
+      "config_sistema": false
+    },
+    "diretoria": {
+      "dashboard": true,
+      "emitir_terceiros": false,
+      "editar_id_viagem": false,
+      "aprovar_diretoria": true,
+      "cancelar_diaria": true,
+      "ajustes_acesso": true,
+      "ajustes_terceiros": true,
+      "ajustes_reincidencia": true,
+      "relatorios": true,
+      "historico_todos": true,
+      "calendario_todos_setores": true,
+      "cadastros_base": false,
+      "config_combustivel": false,
+      "config_sistema": false
+    },
+    "usuario": {
+      "dashboard": false,
+      "emitir_terceiros": false,
+      "editar_id_viagem": false,
+      "aprovar_diretoria": false,
+      "cancelar_diaria": true,
+      "ajustes_acesso": true,
+      "ajustes_terceiros": false,
+      "ajustes_reincidencia": false,
+      "relatorios": false,
+      "historico_todos": false,
+      "calendario_todos_setores": false,
+      "cadastros_base": false,
+      "config_combustivel": false,
+      "config_sistema": false
+    }
+  },
+  "municipalities": [
+    {
+      "id": "m-1",
+      "nome": "ÁGUA BRANCA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-2",
+      "nome": "ANADIA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-3",
+      "nome": "ARAPIRACA",
+      "meiaDiaria": 140.0,
+      "pernoite": 280.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-4",
+      "nome": "ATALAIA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-5",
+      "nome": "BARRA DE SANTO ANTÔNIO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-6",
+      "nome": "BARRA DE SÃO MIGUEL",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-7",
+      "nome": "BATALHA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-8",
+      "nome": "BELÉM",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-9",
+      "nome": "BELO MONTE",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-10",
+      "nome": "BOCA DA MATA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-11",
+      "nome": "BRANQUINHA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-12",
+      "nome": "CACIMBINHAS",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-13",
+      "nome": "CAJUEIRO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-14",
+      "nome": "CAMPESTRE",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-15",
+      "nome": "CAMPO ALEGRE",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-16",
+      "nome": "CAMPO GRANDE",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-17",
+      "nome": "CANAPI",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-18",
+      "nome": "CAPELA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-19",
+      "nome": "CARNEIROS",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-20",
+      "nome": "CHÃ PRETA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-21",
+      "nome": "COITÉ DO NÓIA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-22",
+      "nome": "COLÔNIA LEOPOLDINA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-23",
+      "nome": "COQUEIRO SECO",
+      "meiaDiaria": 90.0,
+      "pernoite": 0.0,
+      "permitePernoite": false,
+      "ativo": true
+    },
+    {
+      "id": "m-24",
+      "nome": "CORURIPE",
+      "meiaDiaria": 130.0,
+      "pernoite": 260.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-25",
+      "nome": "CRAÍBAS",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-26",
+      "nome": "DELMIRO GOUVEIA",
+      "meiaDiaria": 140.0,
+      "pernoite": 280.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-27",
+      "nome": "DOIS RIACHOS",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-28",
+      "nome": "ESTRELA DE ALAGOAS",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-29",
+      "nome": "FEIRA GRANDE",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-30",
+      "nome": "FELIZ DESERTO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-31",
+      "nome": "FLEXEIRAS",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-32",
+      "nome": "GIRAU DO PONCIANO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-33",
+      "nome": "IBATEGUARA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-34",
+      "nome": "IGACI",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-35",
+      "nome": "IGREJA NOVA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-36",
+      "nome": "INHAPI",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-37",
+      "nome": "JACARÉ DOS HOMENS",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-38",
+      "nome": "JACUÍPE",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-39",
+      "nome": "JAPARATINGA",
+      "meiaDiaria": 130.0,
+      "pernoite": 260.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-40",
+      "nome": "JARAMATAIA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-41",
+      "nome": "JEQUIÁ DA PRAIA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-42",
+      "nome": "JOAQUIM GOMES",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-43",
+      "nome": "JUNDIÁ",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-44",
+      "nome": "JUNQUEIRO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-45",
+      "nome": "LAGOA DA CANOA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-46",
+      "nome": "LIMOEIRO DE ANADIA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-47",
+      "nome": "MACEIÓ",
+      "meiaDiaria": 90.0,
+      "pernoite": 0.0,
+      "permitePernoite": false,
+      "ativo": true
+    },
+    {
+      "id": "m-48",
+      "nome": "MAJOR ISIDORO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-49",
+      "nome": "MAR VERMELHO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-50",
+      "nome": "MARAGOGI",
+      "meiaDiaria": 140.0,
+      "pernoite": 280.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-51",
+      "nome": "MARAVILHA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-52",
+      "nome": "MARECHAL DEODORO",
+      "meiaDiaria": 90.0,
+      "pernoite": 0.0,
+      "permitePernoite": false,
+      "ativo": true
+    },
+    {
+      "id": "m-53",
+      "nome": "MATARACA / MATRIZ DE CAMARAGIBE",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-54",
+      "nome": "MESSIAS",
+      "meiaDiaria": 90.0,
+      "pernoite": 0.0,
+      "permitePernoite": false,
+      "ativo": true
+    },
+    {
+      "id": "m-55",
+      "nome": "MINADOR DO NEGRÃO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-56",
+      "nome": "MONTEIRÓPOLIS",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-57",
+      "nome": "MURICI",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-58",
+      "nome": "NOVO LINO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-59",
+      "nome": "OLHO D'ÁGUA DAS FLORES",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-60",
+      "nome": "OLHO D'ÁGUA DO CASADO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-61",
+      "nome": "OLHO D'ÁGUA GRANDE",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-62",
+      "nome": "OLIVENÇA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-63",
+      "nome": "OURO BRANCO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-64",
+      "nome": "PALESTINA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-65",
+      "nome": "PALMEIRA DOS ÍNDIOS",
+      "meiaDiaria": 135.0,
+      "pernoite": 270.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-66",
+      "nome": "PÃO DE AÇÚCAR",
+      "meiaDiaria": 125.0,
+      "pernoite": 250.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-67",
+      "nome": "PARICONHA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-68",
+      "nome": "PARIPUEIRA",
+      "meiaDiaria": 90.0,
+      "pernoite": 0.0,
+      "permitePernoite": false,
+      "ativo": true
+    },
+    {
+      "id": "m-69",
+      "nome": "PASSO DE CAMARAGIBE",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-70",
+      "nome": "PAULO JACINTO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-71",
+      "nome": "PENEDO",
+      "meiaDiaria": 135.0,
+      "pernoite": 270.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-72",
+      "nome": "PIAÇABUÇU",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-73",
+      "nome": "PILAR",
+      "meiaDiaria": 90.0,
+      "pernoite": 0.0,
+      "permitePernoite": false,
+      "ativo": true
+    },
+    {
+      "id": "m-74",
+      "nome": "PINDOBA",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-75",
+      "nome": "PIRANHAS",
+      "meiaDiaria": 135.0,
+      "pernoite": 270.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-76",
+      "nome": "POÇO DAS TRINCHEIRAS",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-77",
+      "nome": "PORTO CALVO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-78",
+      "nome": "PORTO DE PEDRAS",
+      "meiaDiaria": 125.0,
+      "pernoite": 250.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-79",
+      "nome": "PORTO REAL DO COLÉGIO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-80",
+      "nome": "QUEBRANGULO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-81",
+      "nome": "RIO LARGO",
+      "meiaDiaria": 90.0,
+      "pernoite": 0.0,
+      "permitePernoite": false,
+      "ativo": true
+    },
+    {
+      "id": "m-82",
+      "nome": "ROTEIRO",
+      "meiaDiaria": 120.0,
+      "pernoite": 240.0,
+      "permitePernoite": true,
+      "ativo": true
+    },
+    {
+      "id": "m-83",
+      "nome": "SANTA LUZIA DO NORTE",
+      "meiaDiaria": 90.0,
+      "pernoite": 0.0,
+      "permitePernoite": false,
+      "ativo": true
+    },
+    {
+      "id": "m-84",
+      "nome": "SANTANA DO IPANEMA",
+      "meiaDiaria": 135.0,
+      "pernoite": 270.0,
+      "permitePernoite": true,
+      "ativo": true
+    }
+  ],
+  "sectors": [
+    {
+      "id": "s-1",
+      "sigla": "DIP",
+      "descricao": "ILUMINAÇÃO PÚBLICA",
+      "ativo": true
+    },
+    {
+      "id": "s-2",
+      "sigla": "SUP",
+      "descricao": "SUPERINTENDÊNCIA",
+      "ativo": true
+    },
+    {
+      "id": "s-3",
+      "sigla": "TIS",
+      "descricao": "TI & SISTEMAS",
+      "ativo": true
+    },
+    {
+      "id": "s-4",
+      "sigla": "ENG",
+      "descricao": "ENGENHARIA E OBRAS",
+      "ativo": true
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "v-1",
+      "marca": "Toyota",
+      "modelo": "Hilux CD 4x4",
+      "placa": "QLA-8E90",
+      "chassi": "9BRBL8HE0L0123456",
+      "combustivel": "Diesel S10",
+      "ativo": true
+    },
+    {
+      "id": "v-2",
+      "marca": "Fiat",
+      "modelo": "Toro Volcano",
+      "placa": "RSL-4A21",
+      "chassi": "9BD22617XL0654321",
+      "combustivel": "Diesel S10",
+      "ativo": true
+    },
+    {
+      "id": "v-3",
+      "marca": "Volkswagen",
+      "modelo": "Gol Track 1.0",
+      "placa": "ORB-2C19",
+      "chassi": "9BWAG45U7JT112233",
+      "combustivel": "Flex",
+      "ativo": true
+    }
+  ],
+  "users": [
+    {
+      "id": "u-admin",
+      "nome": "ADMINISTRADOR GERAL",
+      "cpf": "000.000.000-00",
+      "login": "admin",
+      "email": "admin@empresa.al.gov.br",
+      "setor": "TI & SISTEMAS",
+      "cargo": "Administrador de Sistemas",
+      "ativo": true,
+      "nivelAcesso": "administrador",
+      "senhaHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "banco": "Banco do Brasil",
+      "agencia": "0013-2",
+      "conta": "99887-1",
+      "tipoConta": "Conta Corrente",
+      "tipoChavePix": "CPF",
+      "chavePix": "000.000.000-00"
+    },
+    {
+      "id": "u-gestor",
+      "nome": "CARLA MENDES",
+      "cpf": "111.222.333-44",
+      "login": "gestor",
+      "email": "carla.mendes@empresa.al.gov.br",
+      "setor": "ILUMINAÇÃO PÚBLICA",
+      "cargo": "Gestora de Iluminação Pública",
+      "ativo": true,
+      "nivelAcesso": "gestor",
+      "senhaHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "banco": "Caixa Econômica Federal",
+      "agencia": "0055",
+      "conta": "00044123-8",
+      "tipoConta": "Conta Corrente",
+      "tipoChavePix": "E-mail",
+      "chavePix": "carla.mendes@empresa.al.gov.br"
+    },
+    {
+      "id": "u-diretoria",
+      "nome": "ROSALVO PEREIRA",
+      "cpf": "555.666.777-88",
+      "login": "rosalvo",
+      "email": "rosalvo.pereira@empresa.al.gov.br",
+      "setor": "SUPERINTENDÊNCIA",
+      "cargo": "Diretor Superintendente",
+      "ativo": true,
+      "nivelAcesso": "diretoria",
+      "senhaHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "banco": "Banco do Brasil",
+      "agencia": "0013-2",
+      "conta": "77100-X",
+      "tipoConta": "Conta Corrente",
+      "tipoChavePix": "CPF",
+      "chavePix": "555.666.777-88"
+    },
+    {
+      "id": "u-bernardo",
+      "nome": "BERNARDO SOUZA DE ALMEIDA SANTOS",
+      "cpf": "032.751.874-06",
+      "login": "bernardo",
+      "email": "bernardo.santos@empresa.al.gov.br",
+      "setor": "ILUMINAÇÃO PÚBLICA",
+      "cargo": "Técnico de Iluminação Pública",
+      "ativo": true,
+      "nivelAcesso": "usuario",
+      "senhaHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "banco": "Banco do Brasil",
+      "agencia": "1234-5",
+      "conta": "54321-0",
+      "tipoConta": "Conta Corrente",
+      "tipoChavePix": "CPF",
+      "chavePix": "032.751.874-06"
+    }
+  ],
+  "trips": [
+    {
+      "id": "trip-27",
+      "codigo": "27-COITE DO NOIA_05112026",
+      "beneficiaryId": "u-bernardo",
+      "creatorId": "u-bernardo",
+      "startDate": "2026-11-05",
+      "endDate": "2026-11-05",
+      "createdAt": "05/11/2026 07:45:00",
+      "destinations": [
+        {
+          "munId": "m-21",
+          "qtdMeia": 1,
+          "qtdPernoite": 0
+        }
+      ],
+      "transportMode": "Veículo Oficial",
+      "vehicleId": "v-1",
+      "routeNote": "Maceió -> Coité do Nóia -> Maceió (BR-316 / AL-110)",
+      "fuelQuotas": 0,
+      "fuelUnitValueApplied": 100.0,
+      "fuelNote": "",
+      "justification": "APRESENTAÇÃO DE RESULTADOS DA RECONTAGEM 2026 PARA ELABORAR DEFESA ADMINISTRATIVA E MINIMIZAR O INCREMENTO.",
+      "attachments": [
+        {
+          "name": "Oficio_Convocacao_Coite_05112026.pdf",
+          "size": "248 KB",
+          "type": "application/pdf"
+        }
+      ],
+      "status": "AUTORIZADA",
+      "requesterSignature": {
+        "signerName": "BERNARDO SOUZA DE ALMEIDA SANTOS",
+        "signerCpf": "032.751.874-06",
+        "timestamp": "05/11/2026 07:46:12",
+        "hash": "SHA256-3F9A8B1C2D4E5F6A7B8C9D0E1F2A3B4C"
+      },
+      "directorApproval": {
+        "approverName": "ROSALVO PEREIRA",
+        "approverCpf": "555.666.777-88",
+        "timestamp": "05/11/2026 08:12:40",
+        "hash": "SHA256-9E8D7C6B5A4F3E2D1C0B9A8F7E6D5C4B"
+      },
+      "cancellation": null
+    },
+    {
+      "id": "trip-28",
+      "codigo": "DIA-0028/2026",
+      "beneficiaryId": "u-bernardo",
+      "creatorId": "u-bernardo",
+      "startDate": "2026-11-12",
+      "endDate": "2026-11-13",
+      "createdAt": "11/11/2026 14:15:00",
+      "destinations": [
+        {
+          "munId": "m-3",
+          "qtdMeia": 0,
+          "qtdPernoite": 1
+        }
+      ],
+      "transportMode": "Veículo Oficial",
+      "vehicleId": "v-1",
+      "routeNote": "Manutenção preventiva da rede de iluminação em Arapiraca.",
+      "fuelQuotas": 1,
+      "fuelUnitValueApplied": 100.0,
+      "fuelNote": "Rota complementar nos distritos rurais de Arapiraca.",
+      "justification": "MANUTENÇÃO PREVENTIVA E INSPEÇÃO DE POSTES DE ILUMINAÇÃO PÚBLICA NO MUNICÍPIO DE ARAPIRACA.",
+      "attachments": [
+        {
+          "name": "Recibo_Pedagio_Estacionamento_Arapiraca.pdf",
+          "size": "190 KB",
+          "type": "application/pdf"
+        },
+        {
+          "name": "Relatorio_Fotografico_Arapiraca.jpg",
+          "size": "1.2 MB",
+          "type": "image/jpeg"
+        }
+      ],
+      "status": "AUTORIZADA",
+      "requesterSignature": {
+        "signerName": "BERNARDO SOUZA DE ALMEIDA SANTOS",
+        "signerCpf": "032.751.874-06",
+        "timestamp": "11/11/2026 14:16:00",
+        "hash": "SHA256-44A1B2C3D4E5F6A7B8C9D0E1F2A3B4C5"
+      },
+      "directorApproval": {
+        "approverName": "ROSALVO PEREIRA",
+        "approverCpf": "555.666.777-88",
+        "timestamp": "11/11/2026 15:02:10",
+        "hash": "SHA256-88D1E2F3A4B5C6D7E8F9A0B1C2D3E4F5"
+      },
+      "cancellation": null
+    },
+    {
+      "id": "trip-29",
+      "codigo": "DIA-0029/2026",
+      "beneficiaryId": "u-gestor",
+      "creatorId": "u-gestor",
+      "startDate": "2026-11-17",
+      "endDate": "2026-11-18",
+      "createdAt": "16/11/2026 10:10:00",
+      "destinations": [
+        {
+          "munId": "m-65",
+          "qtdMeia": 1,
+          "qtdPernoite": 1
+        }
+      ],
+      "transportMode": "Veículo Oficial",
+      "vehicleId": "v-2",
+      "routeNote": "Maceió -> Palmeira dos Índios -> Maceió (BR-316)",
+      "fuelQuotas": 1,
+      "fuelUnitValueApplied": 100.0,
+      "fuelNote": "Abastecimento complementar na região do Agreste.",
+      "justification": "FISCALIZAÇÃO DE REDE E REUNIÃO TÉCNICA COM SECRETARIA MUNICIPAL EM PALMEIRA DOS ÍNDIOS.",
+      "attachments": [
+        {
+          "name": "Comprovante_Retorno_Antecipado.pdf",
+          "size": "164 KB",
+          "type": "application/pdf"
+        }
+      ],
+      "status": "AUTORIZADA",
+      "requesterSignature": {
+        "signerName": "CARLA MENDES",
+        "signerCpf": "111.222.333-44",
+        "timestamp": "16/11/2026 10:12:00",
+        "hash": "SHA256-55B1C2D3E4F5A6B7C8D9E0F1A2B3C4D5"
+      },
+      "directorApproval": {
+        "approverName": "ROSALVO PEREIRA",
+        "approverCpf": "555.666.777-88",
+        "timestamp": "16/11/2026 11:05:30",
+        "hash": "SHA256-66C1D2E3F4A5B6C7D8E9F0A1B2C3D4E5"
+      },
+      "cancellation": null
+    },
+    {
+      "id": "trip-30",
+      "codigo": "DIA-0030/2026",
+      "beneficiaryId": "u-bernardo",
+      "creatorId": "u-gestor",
+      "startDate": "2026-11-24",
+      "endDate": "2026-11-25",
+      "createdAt": "20/11/2026 09:38:00",
+      "destinations": [
+        {
+          "munId": "m-26",
+          "qtdMeia": 0,
+          "qtdPernoite": 1
+        },
+        {
+          "munId": "m-75",
+          "qtdMeia": 1,
+          "qtdPernoite": 0
+        }
+      ],
+      "transportMode": "Veículo Oficial",
+      "vehicleId": "v-2",
+      "routeNote": "Vistoria técnica nas subestações do Sertão Alagoano.",
+      "fuelQuotas": 2,
+      "fuelUnitValueApplied": 100.0,
+      "fuelNote": "Deslocamento superior a 620 km ida e volta até Delmiro Gouveia e Piranhas.",
+      "justification": "VISTORIA TÉCNICA E MEDIÇÃO DE OBRA DE EXPANSÃO DA REDE ELÉTRICA NOS MUNICÍPIOS DE DELMIRO GOUVEIA E PIRANHAS.",
+      "attachments": [
+        {
+          "name": "Ordem_Servico_Sertao_2026.pdf",
+          "size": "412 KB",
+          "type": "application/pdf"
+        }
+      ],
+      "status": "AGUARDANDO_DIRETORIA",
+      "requesterSignature": {
+        "signerName": "CARLA MENDES",
+        "signerCpf": "111.222.333-44",
+        "timestamp": "20/11/2026 09:40:15",
+        "hash": "SHA256-77E8F9A0B1C2D3E4F5A6B7C8D9E0F1A2"
+      },
+      "directorApproval": null,
+      "cancellation": null
+    },
+    {
+      "id": "trip-31",
+      "codigo": "DIA-0031/2026",
+      "beneficiaryId": "u-bernardo",
+      "creatorId": "u-gestor",
+      "startDate": "2026-11-26",
+      "endDate": "2026-11-26",
+      "createdAt": "21/11/2026 16:00:00",
+      "destinations": [
+        {
+          "munId": "m-71",
+          "qtdMeia": 1,
+          "qtdPernoite": 0
+        }
+      ],
+      "transportMode": "Veículo Oficial",
+      "vehicleId": "v-3",
+      "routeNote": "Maceió -> Penedo -> Maceió",
+      "fuelQuotas": 1,
+      "fuelUnitValueApplied": 100.0,
+      "fuelNote": "Previsão de abastecimento em Penedo.",
+      "justification": "VISITA TÉCNICA DE INSPEÇÃO EM PENEDO (ADIADA PELA PREFEITURA).",
+      "attachments": [],
+      "status": "CANCELADA",
+      "requesterSignature": {
+        "signerName": "CARLA MENDES",
+        "signerCpf": "111.222.333-44",
+        "timestamp": "21/11/2026 16:01:22",
+        "hash": "SHA256-11A2B3C4D5E6F7A8B9C0D1E2F3A4B5C6"
+      },
+      "directorApproval": null,
+      "cancellation": {
+        "byName": "CARLA MENDES",
+        "byCpf": "111.222.333-44",
+        "timestamp": "22/11/2026 08:30:00",
+        "reason": "Agenda técnica reagendada pela Prefeitura Municipal de Penedo.",
+        "hash": "SHA256-CANCEL99A8B7C6D5E4F3A2B1C0D9E8"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "id": "adj-1",
+      "codigoAjuste": "AJU-0001/2026",
+      "tripId": "trip-28",
+      "beneficiarioId": "u-bernardo",
+      "solicitanteId": "u-bernardo",
+      "tipo": "RESSARCIMENTO",
+      "valor": 85.5,
+      "justificativa": "Ressarcimento de despesas com pedágio e estacionamento durante vistoria em Arapiraca, conforme recibo anexo.",
+      "anexos": [
+        {
+          "name": "Comprovante_Pedagio_Arapiraca.pdf",
+          "size": "142 KB",
+          "type": "application/pdf"
+        }
+      ],
+      "status": "ATIVO",
+      "criadoEm": "14/11/2026 10:20:00",
+      "assinatura": {
+        "signerName": "BERNARDO SOUZA DE ALMEIDA SANTOS",
+        "signerCpf": "032.751.874-06",
+        "timestamp": "14/11/2026 10:20:00",
+        "hash": "SHA256-AJU01F9A8B1C2D4E5F6A7B8C9D0E1F2A"
+      },
+      "cancelamento": null
+    },
+    {
+      "id": "adj-2",
+      "codigoAjuste": "AJU-0002/2026",
+      "tripId": "trip-29",
+      "beneficiarioId": "u-gestor",
+      "solicitanteId": "u-gestor",
+      "tipo": "DEVOLUCAO",
+      "valor": 135.0,
+      "justificativa": "Devolução referente a 1 meia diária não utilizada em virtude de retorno antecipado de Palmeira dos Índios.",
+      "anexos": [
+        {
+          "name": "Comprovante_Devolucao_GRU_29.pdf",
+          "size": "118 KB",
+          "type": "application/pdf"
+        }
+      ],
+      "status": "ATIVO",
+      "criadoEm": "19/11/2026 09:15:00",
+      "assinatura": {
+        "signerName": "CARLA MENDES",
+        "signerCpf": "111.222.333-44",
+        "timestamp": "19/11/2026 09:15:00",
+        "hash": "SHA256-AJU02B9C8D7E6F5A4B3C2D1E0F9A8B7C"
+      },
+      "cancelamento": null
+    }
+  ]
+}

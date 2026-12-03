@@ -1,0 +1,55 @@
+:root {
+  --brand-primary: #1d4ed8;
+  --brand-primary-hover: #1e40af;
+  --brand-primary-light: #eff6ff;
+  --brand-primary-border: #bfdbfe;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.bg-brand { background-color: var(--brand-primary) !important; }
+.hover\:bg-brand-dark:hover { background-color: var(--brand-primary-hover) !important; }
+.bg-brand-soft { background-color: var(--brand-primary-light) !important; }
+.text-brand { color: var(--brand-primary) !important; }
+.border-brand { border-color: var(--brand-primary) !important; }
+.border-brand-soft { border-color: var(--brand-primary-border) !important; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .active-print-surface, .active-print-surface * {
+    visibility: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .active-print-surface {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
