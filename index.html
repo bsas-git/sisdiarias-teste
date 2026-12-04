@@ -3412,7 +3412,7 @@
       const year = new Date().getFullYear();
       const month = String(new Date().getMonth() + 1).padStart(2,'0');
       const number = String(reset && Number(DB.settings.identifier.ultimoAnoSequencial || year) !== year ? 1 : seq).padStart(digits,'0');
-      const token = value => String(value).replace(/\{ANO\}/gi,String(year)).replace(/\{MES\}/gi,month);
+      const token = value => String(value || '').split('{ANO}').join(String(year)).split('{MES}').join(month);
       const preview = document.getElementById('cfg-id-preview');
       if (preview) preview.textContent = token(prefix) + number + token(suffix);
       const badge = document.getElementById('cfg-reset-year-badge');
