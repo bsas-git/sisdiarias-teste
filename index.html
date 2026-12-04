@@ -3315,102 +3315,109 @@
       showToast('Auditoria CSV exportada!', 'success');
     };
 
-    // CONFIGURAÇÕES DO SISTEMA (WHITE-LABEL, IDENTIFICADOR, SENHAS)
+    // CONFIGURAÇÕES DO SISTEMA — SEÇÕES INDEPENDENTES
     function renderConfiguracoes(container) {
-      const idCfg = DB.settings.identifier;
-      const pwCfg = DB.settings.passwordPolicy;
-
+      const tab = DB.activeConfigTab || 'identidade';
+      const idCfg = DB.settings.identifier || {};
+      const pwCfg = DB.settings.passwordPolicy || {};
+      const brand = DB.branding || {};
+      const tabButton = (id, label, icon) => `<button type="button" onclick="window.switchConfigTab('${id}')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${tab === id ? 'bg-brand text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}"><i data-lucide="${icon}" class="w-4 h-4"></i><span>${label}</span></button>`;
       container.innerHTML = `
         <div class="space-y-5">
-          <form onsubmit="event.preventDefault(); window.saveSystemSettings();" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-6">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
-                <i data-lucide="building" class="w-4 h-4 text-brand"></i>
-                <span>Identidade Corporativa & White-Label</span>
-              </h3>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Nome do Sistema</label>
-                  <input id="cfg-sysname" type="text" value="${escapeHTML(DB.branding.systemName)}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Razão Social</label>
-                  <input id="cfg-compname" type="text" value="${escapeHTML(DB.branding.companyName)}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Cor Primária</label>
-                  <div class="flex items-center gap-2">
-                    <input id="cfg-color" type="color" value="${escapeHTML(DB.branding.primaryColor || '#0f4c81')}" class="w-12 h-10 rounded-xl border border-slate-300 cursor-pointer" />
-                    <button type="button" onclick="document.getElementById('cfg-color').value='#0f4c81'" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold">Azul</button>
-                    <button type="button" onclick="document.getElementById('cfg-color').value='#065f46'" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold">Verde</button>
-                    <button type="button" onclick="document.getElementById('cfg-color').value='#1e293b'" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold">Grafite</button>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-2 flex flex-wrap gap-2">
+            ${tabButton('identidade','Identidade Corporativa & White-Label','building-2')}
+            ${tabButton('identificador','Identificador Único','hash')}
+            ${tabButton('operacionais','Parâmetros Operacionais','sliders-horizontal')}
+          </div>
 
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
-                <i data-lucide="hash" class="w-4 h-4 text-brand"></i>
-                <span>Identificador Único & Parâmetros Operacionais</span>
-              </h3>
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Prefixo</label>
-                  <input id="cfg-prefix" type="text" value="${escapeHTML(idCfg.prefixo || '')}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Próximo Sequencial</label>
-                  <input id="cfg-nextseq" type="number" min="1" value="${Number(idCfg.proximoNumero || 1)}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Sufixo</label>
-                  <input id="cfg-suffix" type="text" value="${escapeHTML(idCfg.sufixo || '')}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Cota Combustível (R$)</label>
-                  <input id="cfg-cota" type="number" min="0" step="0.01" value="${Number(DB.settings.valorCotaCombustivel || 100)}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold" />
-                </div>
-              </div>
+          <section class="${tab === 'identidade' ? '' : 'hidden'} bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+            <div class="pb-4 border-b border-slate-100">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand">Personalização institucional</span>
+              <h2 class="text-base font-extrabold text-slate-900 mt-1">Identidade Corporativa & White-Label</h2>
+              <p class="text-xs text-slate-500 mt-1">Configure nome do sistema, dados da empresa, logomarca e paleta visual do portal.</p>
             </div>
+            <form onsubmit="event.preventDefault(); window.saveBrandSettings();" class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+              <div class="md:col-span-4"><label class="block font-bold text-slate-700 uppercase mb-1">Nome do Sistema *</label><input id="cfg-sysname" required type="text" value="${escapeHTML(brand.systemName || '')}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold" /></div>
+              <div class="md:col-span-5"><label class="block font-bold text-slate-700 uppercase mb-1">Razão Social da Empresa *</label><input id="cfg-compname" required type="text" value="${escapeHTML(brand.companyName || '')}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" /></div>
+              <div class="md:col-span-3"><label class="block font-bold text-slate-700 uppercase mb-1">CNPJ *</label><input id="cfg-cnpj" required type="text" value="${escapeHTML(brand.cnpj || '')}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" /></div>
+              <div class="md:col-span-8"><label class="block font-bold text-slate-700 uppercase mb-1">Endereço Completo</label><input id="cfg-address" type="text" value="${escapeHTML(brand.address || '')}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" /></div>
+              <div class="md:col-span-4"><label class="block font-bold text-slate-700 uppercase mb-1">Telefone / E-mail Institucional</label><input id="cfg-contact" type="text" value="${escapeHTML(brand.contact || '')}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" /></div>
+              <div class="md:col-span-6"><label class="block font-bold text-slate-700 uppercase mb-1">Logomarca (PNG/JPG/SVG)</label><input id="cfg-logo" type="file" accept="image/*" onchange="window.handleBrandLogoUpload(event)" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-slate-50" /><p class="text-[10px] text-slate-500 mt-1">${brand.logoDataUrl ? 'Logomarca cadastrada. Selecione outro arquivo para substituir.' : 'Nenhuma logomarca personalizada cadastrada.'}</p></div>
+              <div class="md:col-span-6"><label class="block font-bold text-slate-700 uppercase mb-1">Cor Primária do Sistema</label><div class="flex flex-wrap items-center gap-2"><input id="cfg-color" type="color" value="${escapeHTML(brand.primaryColor || '#0f4c81')}" class="w-12 h-10 rounded-xl border border-slate-300 cursor-pointer" /><button type="button" onclick="window.applyConfigColor('#1d4ed8')" class="px-2.5 py-1.5 rounded-lg bg-blue-700 text-white text-[11px] font-bold">Azul Gov</button><button type="button" onclick="window.applyConfigColor('#047857')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">Esmeralda</button><button type="button" onclick="window.applyConfigColor('#4338ca')" class="px-2.5 py-1.5 rounded-lg bg-indigo-700 text-white text-[11px] font-bold">Índigo</button><button type="button" onclick="window.applyConfigColor('#0f172a')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Grafite</button></div></div>
+              <div class="md:col-span-12 flex justify-end pt-2"><button type="submit" class="px-5 py-2.5 rounded-xl btn-primary text-xs font-bold">Aplicar Identidade Visual</button></div>
+            </form>
+          </section>
 
-            <div class="space-y-2.5 border-t border-slate-100 pt-4 text-xs">
-              <label class="flex items-center gap-2.5 font-semibold text-slate-700 cursor-pointer">
-                <input id="cfg-reset-year" type="checkbox" ${idCfg.zerarSequencialPorAno ? 'checked' : ''} class="rounded border-slate-300" />
-                <span>Zerar número sequencial automaticamente a cada virada de ano</span>
-              </label>
-              <label class="flex items-center gap-2.5 font-semibold text-slate-700 cursor-pointer">
-                <input id="cfg-show-desloc" type="checkbox" ${DB.settings.exibirDeslocamentoVeiculo ? 'checked' : ''} class="rounded border-slate-300" />
-                <span>Exibir seção de Deslocamento e Veículo na solicitação</span>
-              </label>
-              <label class="flex items-center gap-2.5 font-semibold text-slate-700 cursor-pointer">
-                <input id="cfg-pw-enabled" type="checkbox" ${pwCfg.enabled ? 'checked' : ''} onchange="window.togglePwPolicyInputs()" class="rounded border-slate-300" />
-                <span>Habilitar política de validade de senha (meses e dias)</span>
-              </label>
-              <div id="cfg-pw-fields" class="${pwCfg.enabled ? 'grid' : 'hidden'} grid-cols-2 gap-3 max-w-sm pl-6 pt-1">
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Meses</label>
-                  <input id="cfg-pw-months" type="number" min="0" value="${Number(pwCfg.months || 0)}" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Dias</label>
-                  <input id="cfg-pw-days" type="number" min="0" value="${Number(pwCfg.days || 90)}" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-                </div>
+          <section class="${tab === 'identificador' ? '' : 'hidden'} bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-brand">Numeração & Protocolo</span><h2 class="text-base font-extrabold text-slate-900 mt-1">Identificador Único de Solicitação</h2><p class="text-xs text-slate-500 mt-1">Defina prefixo, sequência, preenchimento com zeros e sufixo para novas viagens.</p></div><span class="px-3 py-1 rounded-full bg-sky-50 text-brand text-xs font-bold">Autoincremento automático</span></div>
+            <form onsubmit="event.preventDefault(); window.saveIdentifierSettings();" class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                <div><label class="block font-bold text-slate-700 uppercase mb-1">Prefixo</label><input id="cfg-prefix" type="text" value="${escapeHTML(idCfg.prefixo || '')}" oninput="window.updateIdentifierConfigPreview()" placeholder="Ex: DIA- ou vazio" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono font-bold" /><p class="text-[10px] text-slate-500 mt-1">Aceita {ANO} e {MES}.</p></div>
+                <div><label class="block font-bold text-slate-700 uppercase mb-1">Próximo Número Sequencial *</label><input id="cfg-nextseq" type="number" min="1" required value="${Number(idCfg.proximoNumero || 1)}" oninput="window.updateIdentifierConfigPreview()" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blue-200 bg-blue-50/30 font-mono font-extrabold" /><p class="text-[10px] text-slate-500 mt-1">Incrementa a cada nova emissão.</p></div>
+                <div><label class="block font-bold text-slate-700 uppercase mb-1">Dígitos (Zero-Padding) *</label><select id="cfg-padding" onchange="window.updateIdentifierConfigPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">${[1,2,3,4,5,6].map(n => `<option value="${n}" ${Number(idCfg.padding || 4) === n ? 'selected' : ''}>${n} ${n === 1 ? 'dígito' : 'dígitos'} (Ex: ${String(32).padStart(n,'0')})</option>`).join('')}</select><p class="text-[10px] text-slate-500 mt-1">Quantidade mínima de algarismos.</p></div>
+                <div><label class="block font-bold text-slate-700 uppercase mb-1">Sufixo</label><input id="cfg-suffix" type="text" value="${escapeHTML(idCfg.sufixo || '')}" oninput="window.updateIdentifierConfigPreview()" placeholder="Ex: /{ANO} ou -AL" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono font-bold" /><p class="text-[10px] text-slate-500 mt-1">Aceita {ANO} e {MES}.</p></div>
               </div>
-            </div>
+              <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 flex flex-wrap items-center justify-between gap-3"><label class="flex items-center gap-2.5 cursor-pointer"><input id="cfg-reset-year" type="checkbox" ${idCfg.zerarSequencialPorAno ? 'checked' : ''} onchange="window.updateIdentifierConfigPreview()" class="w-4 h-4 rounded text-blue-600" /><span><strong class="block text-xs text-slate-900">Zerar número sequencial automaticamente a cada virada de ano</strong><span class="text-[11px] text-slate-600">Reinicia a contagem em 1 quando o ano corrente mudar.</span></span></label><span id="cfg-reset-year-badge" class="text-[11px] font-bold px-3 py-1 rounded-xl bg-white border border-blue-200 text-brand"></span></div>
+              <div class="p-5 rounded-2xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Pré-visualização do próximo identificador</span><p class="text-xs text-slate-300 mt-1">Formato gerado para a próxima solicitação.</p></div><div id="cfg-id-preview" class="px-4 py-2 rounded-xl bg-white/10 border border-white/20 font-mono text-lg font-extrabold text-amber-300"></div></div>
+              <div class="flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl btn-primary text-xs font-bold">Salvar Máscara do Identificador</button></div>
+            </form>
+          </section>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-              <button type="button" onclick="window.resetLocalCacheAndReload()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-xs font-bold cursor-pointer">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span>Restaurar Base Padrão</span>
-              </button>
-              <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl btn-primary text-xs font-bold cursor-pointer">
-                <i data-lucide="save" class="w-3.5 h-3.5"></i><span>Salvar Configurações</span>
-              </button>
-            </div>
-          </form>
-        </div>
-      `;
+          <section class="${tab === 'operacionais' ? '' : 'hidden'} bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+            <div class="pb-4 border-b border-slate-100"><span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600">Parâmetros globais</span><h2 class="text-base font-extrabold text-slate-900 mt-1">Parâmetros Operacionais</h2><p class="text-xs text-slate-500 mt-1">Defina valores financeiros, comportamento do formulário e política de validade de senha.</p></div>
+            <form onsubmit="event.preventDefault(); window.saveOperationalSettings();" class="space-y-5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><label class="block font-bold text-slate-700 mb-1">Valor Padrão da Cota Extra de Combustível (R$)</label><input id="cfg-cota" type="number" min="0" step="0.01" value="${Number(DB.settings.valorCotaCombustivel || 100)}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold" /></div><div><label class="block font-bold text-slate-700 mb-1">Quantidade mínima de cotas para exigir justificativa</label><input id="cfg-fuel-trigger" type="number" min="0" step="1" value="${Number(DB.settings.gatilhoJustificativaCombustivel ?? 1)}" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" /></div></div>
+              <div class="space-y-3 border-t border-slate-100 pt-4"><label class="flex items-center gap-2.5 font-semibold text-slate-700 cursor-pointer"><input id="cfg-show-desloc" type="checkbox" ${DB.settings.exibirDeslocamentoVeiculo ? 'checked' : ''} class="rounded border-slate-300" /><span>Exibir seção de Deslocamento e Veículo na solicitação</span></label><label class="flex items-center gap-2.5 font-semibold text-slate-700 cursor-pointer"><input id="cfg-pw-enabled" type="checkbox" ${pwCfg.enabled ? 'checked' : ''} onchange="window.togglePwPolicyInputs()" class="rounded border-slate-300" /><span>Habilitar política de validade de senha</span></label><div id="cfg-pw-fields" class="${pwCfg.enabled ? 'grid' : 'hidden'} grid-cols-2 gap-3 max-w-sm pl-6 pt-1"><div><label class="block font-bold text-slate-600 mb-1">Meses</label><input id="cfg-pw-months" type="number" min="0" value="${Number(pwCfg.months || 0)}" class="w-full px-3 py-2 border border-slate-300 rounded-xl" /></div><div><label class="block font-bold text-slate-600 mb-1">Dias</label><input id="cfg-pw-days" type="number" min="0" value="${Number(pwCfg.days || 90)}" class="w-full px-3 py-2 border border-slate-300 rounded-xl" /></div></div></div>
+              <div class="flex justify-end pt-3 border-t border-slate-100"><button type="submit" class="px-5 py-2.5 rounded-xl btn-primary text-xs font-bold">Salvar Parâmetros Operacionais</button></div>
+            </form>
+          </section>
+        </div>`;
+      if (tab === 'identificador') window.updateIdentifierConfigPreview();
+      refreshIcons();
     }
+
+    window.switchConfigTab = function(tab) {
+      DB.activeConfigTab = tab;
+      saveDB();
+      renderConfiguracoes(document.getElementById('main-content'));
+    };
+
+    window.applyConfigColor = function(hex) {
+      const input = document.getElementById('cfg-color');
+      if (input) input.value = hex;
+    };
+
+    window.handleBrandLogoUpload = function(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) { showToast('Selecione um arquivo de imagem válido.', 'error'); return; }
+      if (file.size > 2 * 1024 * 1024) { showToast('A logomarca deve ter no máximo 2 MB.', 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        DB.branding.logoDataUrl = String(e.target?.result || '');
+        saveDB();
+        applyBranding();
+        showToast('Logomarca atualizada.', 'success');
+        renderConfiguracoes(document.getElementById('main-content'));
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.updateIdentifierConfigPreview = function() {
+      const prefix = String(document.getElementById('cfg-prefix')?.value || '');
+      const suffix = String(document.getElementById('cfg-suffix')?.value || '');
+      const seq = Math.max(1, Number(document.getElementById('cfg-nextseq')?.value || 1));
+      const digits = Math.max(1, Number(document.getElementById('cfg-padding')?.value || 4));
+      const reset = Boolean(document.getElementById('cfg-reset-year')?.checked);
+      const year = new Date().getFullYear();
+      const month = String(new Date().getMonth() + 1).padStart(2,'0');
+      const number = String(reset && Number(DB.settings.identifier.ultimoAnoSequencial || year) !== year ? 1 : seq).padStart(digits,'0');
+      const token = value => String(value).replace(/\{ANO\}/gi,String(year)).replace(/\{MES\}/gi,month);
+      const preview = document.getElementById('cfg-id-preview');
+      if (preview) preview.textContent = token(prefix) + number + token(suffix);
+      const badge = document.getElementById('cfg-reset-year-badge');
+      if (badge) badge.textContent = reset ? `Ativo • Ano Base: ${year}` : 'Desativado • Contagem contínua';
+    };
 
     window.togglePwPolicyInputs = function() {
       const chk = document.getElementById('cfg-pw-enabled');
@@ -3421,27 +3428,47 @@
       }
     };
 
-    window.saveSystemSettings = function() {
+    window.saveBrandSettings = function() {
       const actor = getCurrentUser();
       DB.branding.systemName = String(document.getElementById('cfg-sysname')?.value || 'SisDiárias').trim();
       DB.branding.companyName = String(document.getElementById('cfg-compname')?.value || '').trim();
+      DB.branding.cnpj = String(document.getElementById('cfg-cnpj')?.value || '').trim();
+      DB.branding.address = String(document.getElementById('cfg-address')?.value || '').trim();
+      DB.branding.contact = String(document.getElementById('cfg-contact')?.value || '').trim();
       DB.branding.primaryColor = String(document.getElementById('cfg-color')?.value || '#0f4c81').trim();
+      saveDB();
+      applyBranding();
+      logAudit('SISTEMA', 'IDENTIDADE_CORPORATIVA_ALTERADA', 'Identidade corporativa e White-Label atualizada.', actor);
+      showToast('Identidade visual salva e aplicada!', 'success');
+    };
+
+    window.saveIdentifierSettings = function() {
+      const actor = getCurrentUser();
       DB.settings.identifier.prefixo = String(document.getElementById('cfg-prefix')?.value || '').trim();
       DB.settings.identifier.sufixo = String(document.getElementById('cfg-suffix')?.value || '').trim();
       DB.settings.identifier.proximoNumero = Math.max(1, parseInt(document.getElementById('cfg-nextseq')?.value || '1', 10));
+      DB.settings.identifier.padding = Math.max(1, Math.min(6, parseInt(document.getElementById('cfg-padding')?.value || '4', 10)));
       DB.settings.identifier.zerarSequencialPorAno = Boolean(document.getElementById('cfg-reset-year')?.checked);
-      DB.settings.exibirDeslocamentoVeiculo = Boolean(document.getElementById('cfg-show-desloc')?.checked);
-      DB.settings.valorCotaCombustivel = Math.max(0, Number(document.getElementById('cfg-cota')?.value || 100));
+      if (!DB.settings.identifier.ultimoAnoSequencial) DB.settings.identifier.ultimoAnoSequencial = new Date().getFullYear();
+      saveDB();
+      logAudit('SISTEMA', 'IDENTIFICADOR_ALTERADO', 'Máscara e sequência do identificador único atualizadas.', actor);
+      showToast('Identificador único atualizado!', 'success');
+      renderConfiguracoes(document.getElementById('main-content'));
+    };
 
+    window.saveOperationalSettings = function() {
+      const actor = getCurrentUser();
+      DB.settings.valorCotaCombustivel = Math.max(0, Number(document.getElementById('cfg-cota')?.value || 0));
+      DB.settings.gatilhoJustificativaCombustivel = Math.max(0, parseInt(document.getElementById('cfg-fuel-trigger')?.value || '1', 10));
+      DB.settings.exibirDeslocamentoVeiculo = Boolean(document.getElementById('cfg-show-desloc')?.checked);
       const pwEnabled = Boolean(document.getElementById('cfg-pw-enabled')?.checked);
       const pwMonths = Math.max(0, parseInt(document.getElementById('cfg-pw-months')?.value || '0', 10));
       const pwDays = Math.max(0, parseInt(document.getElementById('cfg-pw-days')?.value || '90', 10));
       DB.settings.passwordPolicy = { enabled: pwEnabled, months: pwMonths, days: pwDays };
-
       saveDB();
       applyBranding();
-      logAudit('SISTEMA', 'CONFIGURACAO_ALTERADA', 'Configurações do sistema atualizadas.', actor);
-      showToast('Configurações salvas e aplicadas!', 'success');
+      logAudit('SISTEMA', 'PARAMETROS_OPERACIONAIS_ALTERADOS', 'Parâmetros operacionais atualizados.', actor);
+      showToast('Parâmetros operacionais salvos!', 'success');
     };
 
     // INICIALIZAÇÃO ÚNICA E IDEMPOTENTE
