@@ -57,28 +57,33 @@
       background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
     }
     @media print {
-      @page { size: A4 portrait; margin: 10mm; }
-      body { background: #ffffff !important; }
-      body.voucher-print-mode > *:not(#voucher-modal) { display: none !important; }
+      @page { size: A4 portrait; margin: 12mm; }
+      body.voucher-print-mode { background: #fff !important; }
+      body.voucher-print-mode * { visibility: hidden !important; }
+      body.voucher-print-mode #voucher-modal,
+      body.voucher-print-mode #voucher-modal * { visibility: visible !important; }
       body.voucher-print-mode #voucher-modal {
-        display: block !important; position: static !important; inset: auto !important;
-        overflow: visible !important; background: #ffffff !important; padding: 0 !important;
+        display: block !important; position: absolute !important;
+        left: 0 !important; top: 0 !important; right: 0 !important;
+        width: 100% !important; height: auto !important; min-height: 0 !important;
+        overflow: visible !important; padding: 0 !important; margin: 0 !important;
+        background: #fff !important; backdrop-filter: none !important;
       }
       body.voucher-print-mode #voucher-modal > div {
         width: 100% !important; max-width: none !important; margin: 0 !important;
-        border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important;
+        border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+        overflow: visible !important;
       }
       body.voucher-print-mode #voucher-print-area {
-        display: block !important; position: static !important; width: 100% !important;
-        max-width: none !important; padding: 0 !important; margin: 0 !important;
+        display: block !important; position: static !important;
+        width: 100% !important; max-width: none !important;
+        padding: 0 !important; margin: 0 !important;
       }
-      body.voucher-print-mode #voucher-print-area.active-print-surface,
-      body.voucher-print-mode #voucher-print-area.active-print-surface * { visibility: visible !important; }
+      body.voucher-print-mode .no-print { display: none !important; visibility: hidden !important; }
       body.voucher-print-mode #voucher-print-area section,
       body.voucher-print-mode #voucher-print-area table,
       body.voucher-print-mode #voucher-print-area .grid,
       body.voucher-print-mode #voucher-print-area tr { break-inside: avoid; page-break-inside: avoid; }
-      body.voucher-print-mode .no-print { display: none !important; }
     }
   </style>
 </head>
@@ -2431,6 +2436,48 @@
           </div>
         </div>
 
+        <table class="w-full border-collapse border border-slate-300 text-xs">
+          <thead class="bg-slate-100 font-extrabold uppercase text-[10px]">
+            <tr>
+              <th class="border border-slate-300 p-2 text-left">Município Destino (AL)</th>
+              <th class="border border-slate-300 p-2 text-center">Meias (1x)</th>
+              <th class="border border-slate-300 p-2 text-center">Pernoites (2x)</th>
+              <th class="border border-slate-300 p-2 text-right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${destinations.map(d => {
+              const municipality = DB.municipios.find(m => m.id === d.municipioId);
+              const subtotal = Number(d.subtotal || (Number(d.meias || 0) * Number(d.valorBase || municipality?.valorBase || 0)) + (Number(d.inteiras || 0) * 2 * Number(d.valorBase || municipality?.valorBase || 0)));
+              return `
+                <tr>
+                  <td class="border border-slate-300 p-2 font-semibold">${safe(d.municipioNome || municipality?.nome)}</td>
+                  <td class="border border-slate-300 p-2 text-center">${Number(d.meias || 0)}</td>
+                  <td class="border border-slate-300 p-2 text-center">${Number(d.inteiras || 0)}</td>
+                  <td class="border border-slate-300 p-2 text-right font-semibold">${formatBRL(subtotal)}</td>
+                </tr>`;
+            }).join('')}
+            <tr>
+              <td colspan="3" class="border border-slate-300 p-2 font-semibold">Adicional de Combustível Extra (${Number(fuel.cotas || 0)} cota(s) x ${formatBRL(fuel.valorCota || DB.settings.valorCotaCombustivel || 0)})${fuel.justificativa ? ' — ' + safe(fuel.justificativa) : ''}</td>
+              <td class="border border-slate-300 p-2 text-right font-bold">${formatBRL(fuel.total || 0)}</td>
+            </tr>
+            ${adjustments.map(a => {
+              const isRessarc = a.tipo === 'RESSARCIMENTO';
+              return `
+                <tr class="${isRessarc ? 'bg-emerald-50/70' : 'bg-rose-50/70'}">
+                  <td colspan="3" class="border border-slate-300 p-2 font-semibold ${isRessarc ? 'text-emerald-900' : 'text-rose-900'}">[${safe(a.codigoAjuste)}] ${isRessarc ? 'Ressarcimento ao Solicitante (+)' : 'Devolução à Empresa (-)'} — ${safe(a.motivo)}</td>
+                  <td class="border border-slate-300 p-2 text-right font-bold ${isRessarc ? 'text-emerald-800' : 'text-rose-800'}">${isRessarc ? '+' : '-'} ${formatBRL(a.valor || 0)}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-100">
+              <td colspan="3" class="border border-slate-300 p-2 font-extrabold">TOTAL DA SOLICITAÇÃO</td>
+              <td class="border border-slate-300 p-2 text-right font-extrabold">${formatBRL(getTripDiariasValor(v) + getTripCombustivelValor(v))}</td>
+            </tr>
+          </tfoot>
+        </table>
+
         <section class="p-3.5 rounded-xl border border-slate-300 space-y-1">
           <div class="text-[10px] font-extrabold uppercase text-slate-500">Justificativa da Viagem</div>
           <div class="text-slate-900 leading-relaxed">${safe(v.justificativa)}</div>
@@ -2479,47 +2526,7 @@
           </div>
         </div>
 
-        <table class="w-full border-collapse border border-slate-300 text-xs">
-          <thead class="bg-slate-100 font-extrabold uppercase text-[10px]">
-            <tr>
-              <th class="border border-slate-300 p-2 text-left">Município Destino (AL)</th>
-              <th class="border border-slate-300 p-2 text-center">Meias (1x)</th>
-              <th class="border border-slate-300 p-2 text-center">Pernoites (2x)</th>
-              <th class="border border-slate-300 p-2 text-right">Subtotal</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${destinations.map(d => {
-              const municipality = DB.municipios.find(m => m.id === d.municipioId);
-              const subtotal = Number(d.subtotal || (Number(d.meias || 0) * Number(d.valorBase || municipality?.valorBase || 0)) + (Number(d.inteiras || 0) * 2 * Number(d.valorBase || municipality?.valorBase || 0)));
-              return `
-                <tr>
-                  <td class="border border-slate-300 p-2 font-semibold">${safe(d.municipioNome || municipality?.nome)}</td>
-                  <td class="border border-slate-300 p-2 text-center">${Number(d.meias || 0)}</td>
-                  <td class="border border-slate-300 p-2 text-center">${Number(d.inteiras || 0)}</td>
-                  <td class="border border-slate-300 p-2 text-right font-semibold">${formatBRL(subtotal)}</td>
-                </tr>`;
-            }).join('')}
-            <tr>
-              <td colspan="3" class="border border-slate-300 p-2 font-semibold">Adicional de Combustível Extra (${Number(fuel.cotas || 0)} cota(s) x ${formatBRL(fuel.valorCota || DB.settings.valorCotaCombustivel || 0)})${fuel.justificativa ? ' — ' + safe(fuel.justificativa) : ''}</td>
-              <td class="border border-slate-300 p-2 text-right font-bold">${formatBRL(fuel.total || 0)}</td>
-            </tr>
-            ${adjustments.map(a => {
-              const isRessarc = a.tipo === 'RESSARCIMENTO';
-              return `
-                <tr class="${isRessarc ? 'bg-emerald-50/70' : 'bg-rose-50/70'}">
-                  <td colspan="3" class="border border-slate-300 p-2 font-semibold ${isRessarc ? 'text-emerald-900' : 'text-rose-900'}">[${safe(a.codigoAjuste)}] ${isRessarc ? 'Ressarcimento ao Solicitante (+)' : 'Devolução à Empresa (-)'} — ${safe(a.motivo)}</td>
-                  <td class="border border-slate-300 p-2 text-right font-bold ${isRessarc ? 'text-emerald-800' : 'text-rose-800'}">${isRessarc ? '+' : '-'} ${formatBRL(a.valor || 0)}</td>
-                </tr>`;
-            }).join('')}
-          </tbody>
-          <tfoot>
-            <tr class="bg-slate-100">
-              <td colspan="3" class="border border-slate-300 p-2 font-extrabold">TOTAL DA SOLICITAÇÃO</td>
-              <td class="border border-slate-300 p-2 text-right font-extrabold">${formatBRL(getTripDiariasValor(v) + getTripCombustivelValor(v))}</td>
-            </tr>
-          </tfoot>
-        </table>
+
       `;
 
       document.getElementById('voucher-modal')?.classList.remove('hidden');
@@ -2527,14 +2534,23 @@
       refreshIcons();
     };
     window.printVoucherDocument = function() {
+      const modal = document.getElementById('voucher-modal');
+      const area = document.getElementById('voucher-print-area');
+      if (!modal || !area || !area.innerHTML.trim()) {
+        console.error('Espelho oficial indisponível: abra a solicitação pelo comando Espelho Oficial.');
+        return;
+      }
       if (typeof window.applyDynamicPageOrientation === 'function') window.applyDynamicPageOrientation('portrait');
       document.getElementById('calendar-print-area')?.classList.remove('active-print-surface');
-      document.getElementById('voucher-print-area')?.classList.add('active-print-surface');
+      modal.classList.remove('hidden');
+      area.classList.add('active-print-surface');
       document.body.classList.add('voucher-print-mode');
-      window.addEventListener('afterprint', () => {
+      const cleanup = () => {
         document.body.classList.remove('voucher-print-mode');
-        document.getElementById('voucher-print-area')?.classList.remove('active-print-surface');
-      }, { once: true });
+        area.classList.remove('active-print-surface');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
       window.print();
     };
     window.closeVoucherModal = function() {
