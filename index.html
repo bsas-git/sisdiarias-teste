@@ -3216,86 +3216,75 @@
       showToast(`Senha de ${u.nome} redefinida para "${DEFAULT_PASSWORD}".`, 'success');
     };
 
-    // AUDITORIA DE USUÁRIOS (ACESSO vs SISTEMA + IP E LOCALIZAÇÃO)
+    // AUDITORIA DE LOGINS E EVENTOS DO SISTEMA
     function renderAuditoria(container) {
       const category = DB.activeAuditCategory || 'ACESSO';
       const query = String(document.getElementById('audit-search')?.value || '').trim().toLowerCase();
-
-      const accessCount = DB.auditLogs.filter(l => l.categoria === 'ACESSO').length;
+      const from = String(document.getElementById('audit-date-from')?.value || '');
+      const to = String(document.getElementById('audit-date-to')?.value || '');
+      const resultFilter = String(document.getElementById('audit-result')?.value || 'TODOS');
+      const accessLogs = DB.auditLogs.filter(l => l.categoria === 'ACESSO');
       const systemCount = DB.auditLogs.filter(l => l.categoria === 'SISTEMA').length;
-
+      const isFailure = l => /FALHA|NEGADO|BLOQUEADO|ERRO/.test(String(l.acao || '').toUpperCase());
+      const isSuccess = l => /LOGIN_SUCESSO/.test(String(l.acao || '').toUpperCase());
+      const failures = accessLogs.filter(isFailure).length;
+      const successes = accessLogs.filter(isSuccess).length;
       const filtered = DB.auditLogs.filter(l => {
         if (l.categoria !== category) return false;
-        if (!query) return true;
-        const blob = `${l.acao} ${l.usuarioNome} ${l.usuarioLogin} ${l.detalhes} ${l.ip || ''} ${l.localizacao || ''}`.toLowerCase();
-        return blob.includes(query);
+        const d = new Date(l.dataHora);
+        if (from && (!Number.isFinite(d.getTime()) || d < new Date(from + 'T00:00:00'))) return false;
+        if (to && (!Number.isFinite(d.getTime()) || d > new Date(to + 'T23:59:59'))) return false;
+        if (category === 'ACESSO' && resultFilter !== 'TODOS') {
+          if (resultFilter === 'FALHA' && !isFailure(l)) return false;
+          if (resultFilter === 'SUCESSO' && !isSuccess(l)) return false;
+        }
+        const loginInformado = l.metadata?.identifier || l.metadata?.identificador || l.usuarioLogin || '';
+        const blob = [l.acao, l.usuarioNome, l.usuarioLogin, loginInformado, l.detalhes, l.ip, l.localizacao].join(' ').toLowerCase();
+        return !query || blob.includes(query);
       });
-
+      const loginCell = l => l.metadata?.identifier || l.metadata?.identificador || l.usuarioLogin || '—';
+      const resultLabel = l => isSuccess(l) ? 'SUCESSO' : isFailure(l) ? 'FALHA' : 'EVENTO';
+      const safe = v => escapeHTML(v == null || v === '' ? '—' : String(v));
       container.innerHTML = `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
               <button type="button" onclick="window.setAuditCategory('ACESSO')" class="text-left bg-white rounded-2xl border p-4 shadow-2xs flex items-center justify-between transition ${category === 'ACESSO' ? 'border-brand ring-2 ring-sky-500/20' : 'border-slate-200 hover:bg-slate-50'}">
-                <div>
-                  <div class="text-xs font-bold text-slate-500">Eventos de Acesso</div>
-                  <div class="text-2xl font-extrabold text-slate-900 mt-1">${accessCount}</div>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-sky-100 text-brand flex items-center justify-center">
-                  <i data-lucide="key-round" class="w-5 h-5"></i>
-                </div>
+                <div><div class="text-xs font-bold text-slate-500">Auditoria de Logins</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${accessLogs.length}</div><div class="text-[10px] text-slate-500 mt-1">${successes} sucessos · ${failures} falhas</div></div>
+                <div class="w-10 h-10 rounded-xl bg-sky-100 text-brand flex items-center justify-center"><i data-lucide="key-round" class="w-5 h-5"></i></div>
               </button>
-              <button type="button" onclick="window.setAuditCategory('SISTEMA')" class="text-left bg-white rounded-2xl border p-4 shadow-2xs flex items-center justify-between transition ${category === 'SISTEMA' ? 'border-brand ring-2 ring-sky-500/20' : 'border-slate-200 hover:bg-slate-50'}">
-                <div>
-                  <div class="text-xs font-bold text-slate-500">Eventos do Sistema</div>
-                  <div class="text-2xl font-extrabold text-slate-900 mt-1">${systemCount}</div>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                  <i data-lucide="activity" class="w-5 h-5"></i>
-                </div>
-              </button>
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between"><div><div class="text-xs font-bold text-slate-500">Logins bem-sucedidos</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">${successes}</div></div><i data-lucide="shield-check" class="w-6 h-6 text-emerald-600"></i></div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between"><div><div class="text-xs font-bold text-slate-500">Tentativas com falha</div><div class="text-2xl font-extrabold text-rose-700 mt-1">${failures}</div></div><i data-lucide="shield-alert" class="w-6 h-6 text-rose-600"></i></div>
+              <button type="button" onclick="window.setAuditCategory('SISTEMA')" class="sm:col-span-3 text-left bg-white rounded-2xl border p-3 shadow-2xs flex items-center justify-between transition ${category === 'SISTEMA' ? 'border-brand ring-2 ring-sky-500/20' : 'border-slate-200 hover:bg-slate-50'}"><span class="text-xs font-bold text-slate-600">Eventos do Sistema</span><span class="text-lg font-extrabold text-slate-900">${systemCount}</span></button>
             </div>
-            <button type="button" onclick="window.exportAuditCSV()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl btn-primary text-xs font-bold cursor-pointer self-start">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>Exportar CSV</span>
-            </button>
+            <button type="button" onclick="window.exportAuditCSV()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl btn-primary text-xs font-bold cursor-pointer self-start"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Exportar CSV</span></button>
           </div>
-
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
-            <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
-                <i data-lucide="search" class="w-4 h-4"></i>
-              </span>
-              <input id="audit-search" type="text" value="${escapeHTML(query)}" oninput="renderAuditoria(document.getElementById('main-content')); refreshIcons();"
-                placeholder="Buscar por usuário, login, evento, detalhe, IP ou localização..."
-                class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-xs" />
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input id="audit-search" type="text" value="${escapeHTML(query)}" oninput="renderAuditoria(document.getElementById('main-content')); refreshIcons();" placeholder="Buscar login, usuário, evento ou IP..." class="sm:col-span-2 w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs" />
+              <input id="audit-date-from" type="date" value="${escapeHTML(from)}" onchange="renderAuditoria(document.getElementById('main-content')); refreshIcons();" aria-label="Data inicial" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs" />
+              <input id="audit-date-to" type="date" value="${escapeHTML(to)}" onchange="renderAuditoria(document.getElementById('main-content')); refreshIcons();" aria-label="Data final" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs" />
+              ${category === 'ACESSO' ? `<select id="audit-result" onchange="renderAuditoria(document.getElementById('main-content')); refreshIcons();" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs"><option value="TODOS" ${resultFilter === 'TODOS' ? 'selected' : ''}>Todos os resultados</option><option value="SUCESSO" ${resultFilter === 'SUCESSO' ? 'selected' : ''}>Somente sucessos</option><option value="FALHA" ${resultFilter === 'FALHA' ? 'selected' : ''}>Somente falhas</option></select>` : ''}
             </div>
-
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-500">
-                    <th class="py-2.5 px-3">Data / Hora</th>
-                    <th class="py-2.5 px-3">Usuário</th>
-                    <th class="py-2.5 px-3">Evento</th>
-                    <th class="py-2.5 px-3">IP</th>
-                    <th class="py-2.5 px-3">Localização</th>
-                    <th class="py-2.5 px-3">Detalhes</th>
-                  </tr>
-                </thead>
+              <table class="w-full text-left border-collapse text-xs min-w-[1050px]">
+                <thead><tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-500">
+                  <th class="py-2.5 px-3">Data / Hora</th>
+                  ${category === 'ACESSO' ? '<th class="py-2.5 px-3">Login informado</th><th class="py-2.5 px-3">Resultado</th>' : ''}
+                  <th class="py-2.5 px-3">Usuário identificado</th><th class="py-2.5 px-3">Evento</th><th class="py-2.5 px-3">IP</th><th class="py-2.5 px-3">Localização</th><th class="py-2.5 px-3">Detalhes</th>
+                </tr></thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${filtered.map(l => `
-                    <tr class="hover:bg-slate-50">
-                      <td class="py-2.5 px-3 whitespace-nowrap text-slate-500 font-mono text-[11px]">${escapeHTML(new Date(l.dataHora).toLocaleString('pt-BR'))}</td>
-                      <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHTML(l.usuarioNome)} <span class="text-slate-400 font-normal">(${escapeHTML(l.usuarioLogin)})</span></td>
-                      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-mono text-[10px] font-bold">${escapeHTML(l.acao)}</span></td>
-                      <td class="py-2.5 px-3 font-mono text-slate-700">${escapeHTML(l.ip || 'NAO_IDENTIFICADO')}</td>
-                      <td class="py-2.5 px-3 text-slate-600">${escapeHTML(l.localizacao || '—')}</td>
-                      <td class="py-2.5 px-3 text-slate-700">${escapeHTML(l.detalhes)}</td>
-                    </tr>
-                  `).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">Nenhum evento registrado nesta categoria.</td></tr>'}
+                  ${filtered.map(l => `<tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 whitespace-nowrap text-slate-500 font-mono text-[11px]">${safe(new Date(l.dataHora).toLocaleString('pt-BR'))}</td>
+                    ${category === 'ACESSO' ? `<td class="py-2.5 px-3 font-mono font-semibold text-slate-800">${safe(loginCell(l))}</td><td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isSuccess(l) ? 'bg-emerald-100 text-emerald-800' : isFailure(l) ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'}">${resultLabel(l)}</span></td>` : ''}
+                    <td class="py-2.5 px-3 font-bold text-slate-800">${safe(l.usuarioNome)} <span class="text-slate-400 font-normal">(${safe(l.usuarioLogin)})</span></td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-mono text-[10px] font-bold">${safe(l.acao)}</span></td>
+                    <td class="py-2.5 px-3 font-mono text-slate-700">${safe(l.ip || 'NAO_IDENTIFICADO')}</td><td class="py-2.5 px-3 text-slate-600">${safe(l.localizacao)}</td><td class="py-2.5 px-3 text-slate-700">${safe(l.detalhes)}</td>
+                  </tr>`).join('') || `<tr><td colspan="${category === 'ACESSO' ? 8 : 6}" class="py-6 text-center text-slate-400">Nenhum registro encontrado para os filtros selecionados.</td></tr>`}
                 </tbody>
               </table>
             </div>
+            <div class="text-[10px] text-slate-400">O login informado é separado do usuário identificado para permitir rastrear tentativas com identificador inexistente. IPs ausentes em registros antigos permanecem como não identificados.</div>
           </div>
         </div>
       `;
@@ -3309,16 +3298,18 @@
     };
 
     window.exportAuditCSV = function() {
-      const headers = ['DataHora', 'Categoria', 'Acao', 'Usuario', 'Login', 'IP', 'Localizacao', 'Detalhes'];
-      const rows = DB.auditLogs.map(l => [
-        l.dataHora, l.categoria, l.acao, l.usuarioNome, l.usuarioLogin, l.ip || '', l.localizacao || '', l.detalhes || ''
-      ]);
+      const headers = ['DataHora', 'Categoria', 'LoginInformado', 'Resultado', 'UsuarioIdentificado', 'LoginUsuario', 'Evento', 'IP', 'Localizacao', 'Detalhes'];
+      const rows = DB.auditLogs.map(l => {
+        const action = String(l.acao || '').toUpperCase();
+        const result = /LOGIN_SUCESSO/.test(action) ? 'SUCESSO' : /FALHA|NEGADO|BLOQUEADO|ERRO/.test(action) ? 'FALHA' : 'EVENTO';
+        return [l.dataHora, l.categoria, l.metadata?.identifier || l.metadata?.identificador || l.usuarioLogin || '', result, l.usuarioNome, l.usuarioLogin, l.acao, l.ip || '', l.localizacao || '', l.detalhes || ''];
+      });
       const csv = [headers, ...rows].map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
       const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'auditoria_usuarios.csv';
+      a.download = 'auditoria_logins.csv';
       a.click();
       URL.revokeObjectURL(url);
       showToast('Auditoria CSV exportada!', 'success');
