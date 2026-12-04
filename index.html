@@ -57,24 +57,27 @@
       background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
     }
     @media print {
-      .no-print { display: none !important; }
+      @page { size: A4 portrait; margin: 10mm; }
       body { background: #ffffff !important; }
-      body:has(#voucher-print-area.active-print-surface) * { visibility: hidden !important; }
-      #voucher-print-area.active-print-surface, #voucher-print-area.active-print-surface * { visibility: visible !important; }
-      #voucher-print-area.active-print-surface { position: absolute; left: 0; top: 0; width: 100%; padding: 12mm !important; }
-      #voucher-modal { position: static !important; display: block !important; background: white !important; padding: 0 !important; }
-      #modal-backdrop {
-        position: static !important;
-        background: transparent !important;
-        padding: 0 !important;
+      body.voucher-print-mode > *:not(#voucher-modal) { display: none !important; }
+      body.voucher-print-mode #voucher-modal {
+        display: block !important; position: static !important; inset: auto !important;
+        overflow: visible !important; background: #ffffff !important; padding: 0 !important;
       }
-      #modal-panel {
-        box-shadow: none !important;
-        max-width: 100% !important;
-        max-height: none !important;
-        overflow: visible !important;
-        padding: 0 !important;
+      body.voucher-print-mode #voucher-modal > div {
+        width: 100% !important; max-width: none !important; margin: 0 !important;
+        border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important;
       }
+      body.voucher-print-mode #voucher-print-area {
+        display: block !important; position: static !important; width: 100% !important;
+        max-width: none !important; padding: 0 !important; margin: 0 !important;
+      }
+      body.voucher-print-mode #voucher-print-area.active-print-surface,
+      body.voucher-print-mode #voucher-print-area.active-print-surface * { visibility: visible !important; }
+      body.voucher-print-mode #voucher-print-area section,
+      body.voucher-print-mode #voucher-print-area table,
+      body.voucher-print-mode #voucher-print-area .grid { break-inside: avoid; page-break-inside: avoid; }
+      body.voucher-print-mode .no-print { display: none !important; }
     }
   </style>
 </head>
@@ -2358,46 +2361,183 @@
     window.openTripVoucher = function(tripId) {
       const v = DB.viagens.find(x => x.id === tripId);
       if (!v) return;
+
       const brand = DB.settings.brand || {};
-      const beneficiary = DB.usuarios.find(x => x.id === v.beneficiarioId);
+      const beneficiary = DB.usuarios.find(x => x.id === v.beneficiarioId) || {};
       const vehicle = DB.veiculos.find(x => x.id === (v.deslocamento?.veiculoId || ''));
       const destinations = Array.isArray(v.destinos) ? v.destinos : [];
       const fuel = v.combustivel || {};
+      const attachments = Array.isArray(v.anexos) ? v.anexos : [];
       const signatures = Array.isArray(v.assinaturas) ? v.assinaturas : [];
       const signer = signatures.find(x => x.papel === 'SOLICITANTE');
-      const director = signatures.find(x => x.papel === 'DIRETORIA_AUTORIZACAO');
+      const director = signatures.find(x => ['DIRETORIA', 'DIRETORIA_AUTORIZACAO'].includes(x.papel));
+      const adjustments = (Array.isArray(DB.devolucoes) ? DB.devolucoes : [])
+        .filter(x => x.viagemId === v.id && x.status !== 'CANCELADO' && !x.cancelado);
       const area = document.getElementById('voucher-print-area');
       if (!area) return;
+
+      const safe = value => escapeHTML(value == null || value === '' ? '-' : String(value));
+      const fileSize = bytes => {
+        const size = Number(bytes || 0);
+        if (!size) return '-';
+        return size >= 1024 * 1024 ? (size / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(size / 1024)) + ' KB';
+      };
+      const signatureDate = value => value ? new Date(value).toLocaleString('pt-BR') : '-';
+      const statusLabel = {
+        AUTORIZADA: 'AUTORIZADA',
+        AGUARDANDO_DIRETORIA: 'AGUARDANDO DIRETORIA',
+        RASCUNHO: 'RASCUNHO',
+        REJEITADA: 'REJEITADA',
+        CANCELADA: 'CANCELADA'
+      }[v.status] || v.status || '-';
+
       area.innerHTML = `
         <div class="flex items-start justify-between border-b-2 border-slate-900 pb-4 gap-4">
-          <div class="flex items-center gap-3">${brand.logoDataUrl ? `<img src="${brand.logoDataUrl}" class="w-12 h-12 object-contain border rounded-lg p-1" alt="Logomarca" />` : ''}
-            <div><div class="text-base font-extrabold uppercase">${escapeHTML(brand.companyName || brand.systemName || 'SisDiárias')}</div>
-              <div class="text-[11px] text-slate-600">CNPJ: ${escapeHTML(brand.cnpj || '-')} • ${escapeHTML(brand.address || '')}</div><div class="text-[11px] text-slate-600">${escapeHTML(brand.contact || '')}</div></div>
+          <div class="flex items-center gap-3 min-w-0">
+            ${brand.logoDataUrl ? `<img src="${brand.logoDataUrl}" class="w-12 h-12 object-contain border border-slate-200 rounded-lg p-1" alt="Logomarca" />` : ''}
+            <div class="min-w-0">
+              <div class="text-base font-extrabold uppercase">${safe(brand.companyName || brand.systemName || 'SisDiárias')}</div>
+              <div class="text-[11px] text-slate-600">CNPJ: ${safe(brand.cnpj)} • ${safe(brand.address)}</div>
+              <div class="text-[11px] text-slate-600">${safe(brand.contact)}</div>
+            </div>
           </div>
-          <div class="text-right"><div class="text-[10px] font-extrabold uppercase text-slate-500">Solicitação de Diária</div><div class="text-base font-mono font-extrabold">${escapeHTML(v.identificador)}</div><div class="text-[11px] font-bold mt-1">Status: ${escapeHTML(v.status)}</div></div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Solicitação de Diária</div>
+            <div class="text-base font-mono font-extrabold text-slate-900">${safe(v.identificador)}</div>
+            <div class="text-[11px] font-bold mt-0.5">Status: ${safe(statusLabel)}</div>
+          </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border">
-          <div><div class="text-[10px] font-extrabold uppercase text-slate-500">Beneficiário</div><div class="font-bold text-sm">${escapeHTML(beneficiary?.nome || '-')}</div><div>CPF: ${escapeHTML(beneficiary?.cpf || '-')} • Setor: ${escapeHTML(getSetorNome(v.setorId))}</div></div>
-          <div><div class="text-[10px] font-extrabold uppercase text-slate-500">Dados Bancários & PIX</div><div>${escapeHTML(beneficiary?.banco || '-')} • Ag: ${escapeHTML(beneficiary?.agencia || '-')} • Conta: ${escapeHTML(beneficiary?.conta || '-')}</div><div>PIX: ${escapeHTML(beneficiary?.chavePix || '-')}</div></div>
-          <div><div class="text-[10px] font-extrabold uppercase text-slate-500">Período da Viagem</div><div>Saída: <strong>${formatDateBR(v.dataSaida)}</strong> • Retorno: <strong>${formatDateBR(v.dataRetorno)}</strong></div></div>
-          <div><div class="text-[10px] font-extrabold uppercase text-slate-500">Deslocamento</div><div>${escapeHTML(v.deslocamento?.meio || 'Não informado')}${vehicle ? ' — ' + escapeHTML(vehicle.marca + ' ' + vehicle.modelo + ' (Placa ' + vehicle.placa + ')') : ''}</div></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Beneficiário</div>
+            <div class="font-bold text-sm text-slate-900">${safe(beneficiary.nome)}</div>
+            <div>CPF: <span class="font-mono">${safe(beneficiary.cpf)}</span> • Setor: <strong>${safe(getSetorNome(v.setorId))}</strong></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Dados Bancários & PIX</div>
+            <div><strong>${safe(beneficiary.banco)}</strong> • Ag: <span class="font-mono">${safe(beneficiary.agencia)}</span> • Conta: <span class="font-mono">${safe(beneficiary.conta)}</span> (${safe(beneficiary.tipoConta)})</div>
+            <div>PIX (${safe(beneficiary.tipoChavePix || 'CPF')}): <span class="font-mono font-bold">${safe(beneficiary.chavePix || beneficiary.pix)}</span></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Período da Viagem</div>
+            <div>Saída: <strong>${formatDateBR(v.dataSaida)}</strong> • Retorno: <strong>${formatDateBR(v.dataRetorno)}</strong></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Deslocamento</div>
+            <div>${safe(v.deslocamento?.meio)}${vehicle ? ' — ' + safe(vehicle.marca + ' ' + vehicle.modelo + ' (Placa ' + (vehicle.placa || v.deslocamento?.placa || '-') + ')') : (v.deslocamento?.placa ? ' — Placa ' + safe(v.deslocamento.placa) : '')}</div>
+            ${v.deslocamento?.observacao ? `<div class="text-[11px] text-slate-600">Rota: ${safe(v.deslocamento.observacao)}</div>` : ''}
+          </div>
         </div>
-        <table class="w-full border-collapse border border-slate-300 text-xs"><thead class="bg-slate-100 font-extrabold uppercase text-[10px]"><tr><th class="border p-2 text-left">Destino</th><th class="border p-2 text-center">Meias</th><th class="border p-2 text-center">Inteiras</th><th class="border p-2 text-right">Subtotal</th></tr></thead>
-          <tbody>${destinations.map(d => `<tr><td class="border p-2 font-semibold">${escapeHTML(d.municipioNome || DB.municipios.find(m => m.id === d.municipioId)?.nome || '-')}</td><td class="border p-2 text-center">${Number(d.meias || 0)}</td><td class="border p-2 text-center">${Number(d.inteiras || 0)}</td><td class="border p-2 text-right font-semibold">${formatBRL(d.subtotal || 0)}</td></tr>`).join('')}
-            <tr><td colspan="3" class="border p-2 font-semibold">Abastecimento Extra (${Number(fuel.cotas || 0)} cota(s))</td><td class="border p-2 text-right font-bold">${formatBRL(fuel.total || 0)}</td></tr></tbody>
-          <tfoot><tr class="bg-slate-100"><td colspan="3" class="border p-2 font-extrabold">TOTAL DA SOLICITAÇÃO</td><td class="border p-2 text-right font-extrabold">${formatBRL(getTripDiariasValor(v) + getTripCombustivelValor(v))}</td></tr></tfoot></table>
-        <div class="p-3 rounded-xl border space-y-1"><div class="text-[10px] font-extrabold uppercase text-slate-500">Justificativa da Viagem</div><div>${escapeHTML(v.justificativa || '-')}</div></div>
-        <div class="p-3 rounded-xl border border-amber-300 bg-amber-50/50 space-y-1"><div class="text-[10px] font-extrabold uppercase text-amber-900">Abastecimento Extra</div><div>${Number(fuel.cotas || 0)} cota(s) = <strong>${formatBRL(fuel.total || 0)}</strong></div><div><strong>Justificativa:</strong> ${escapeHTML(fuel.justificativa || 'Não informada.')}</div></div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-          <div class="p-3 rounded-xl border"><div class="font-bold uppercase text-[10px] text-slate-500">Assinatura Eletrônica do Solicitante</div>${signer ? `<div class="font-bold mt-1">${escapeHTML(signer.nome)}</div><div>${new Date(signer.dataHora).toLocaleString('pt-BR')}</div><div class="font-mono text-[10px] break-all">${escapeHTML(signer.hash || '')}</div>` : '<div class="text-slate-400 mt-1">Pendente de assinatura</div>'}</div>
-          <div class="p-3 rounded-xl border"><div class="font-bold uppercase text-[10px] text-slate-500">Autorização Eletrônica da Diretoria</div>${director ? `<div class="font-bold mt-1">${escapeHTML(director.nome)}</div><div>${new Date(director.dataHora).toLocaleString('pt-BR')}</div><div class="font-mono text-[10px] break-all">${escapeHTML(director.hash || '')}</div>` : '<div class="text-slate-400 mt-1">Aguardando deliberação</div>'}</div>
-        </div>`;
+
+        <section class="p-3.5 rounded-xl border border-slate-300 space-y-1">
+          <div class="text-[10px] font-extrabold uppercase text-slate-500">Justificativa da Viagem</div>
+          <div class="text-slate-900 leading-relaxed">${safe(v.justificativa)}</div>
+        </section>
+
+        <section class="p-3.5 rounded-xl border border-amber-300 bg-amber-50/50 space-y-1">
+          <div class="text-[10px] font-extrabold uppercase text-amber-900">Abastecimento Extra</div>
+          <div class="font-semibold text-slate-900">${Number(fuel.cotas || 0)} cota(s) x ${formatBRL(fuel.valorCota || DB.settings.valorCotaCombustivel || 0)} = <strong>${formatBRL(fuel.total || 0)}</strong></div>
+          <div class="text-[11px] text-slate-700"><strong>Justificativa do Abastecimento Extra:</strong> ${safe(fuel.justificativa === '' ? 'Não informada.' : fuel.justificativa)}</div>
+        </section>
+
+        <section class="p-3.5 rounded-xl border border-slate-300 space-y-2">
+          <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-1.5">
+            <span class="font-extrabold uppercase text-[10px] text-slate-700 tracking-wider">Documentos / Arquivos Anexos (${attachments.length})</span>
+            <span class="text-[10px] text-slate-500 text-right">Comprovantes vinculados ao processo</span>
+          </div>
+          ${attachments.length ? `
+            <ul class="space-y-1.5">
+              ${attachments.map((att, idx) => {
+                const name = att.nome || att.name || 'Arquivo sem nome';
+                const type = String(att.tipo || att.type || '').toLowerCase();
+                const isPdf = type.includes('pdf') || String(name).toLowerCase().endsWith('.pdf');
+                const typeBadge = isPdf ? 'PDF' : 'IMAGEM';
+                return `
+                  <li class="flex items-center justify-between gap-3 py-1.5 px-2 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px]">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="font-mono font-bold text-slate-500">${idx + 1}.</span>
+                      <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[9px] font-extrabold uppercase shrink-0">${typeBadge}</span>
+                      <span class="font-bold text-slate-900 break-all">${safe(name)}</span>
+                    </div>
+                    <span class="font-mono text-[10px] text-slate-600 shrink-0">${safe(att.tamanho ? fileSize(att.tamanho) : (att.size || '-'))}</span>
+                  </li>`;
+              }).join('')}
+            </ul>
+          ` : '<div class="text-slate-500 italic py-1">Nenhum documento anexo vinculado a esta solicitação.</div>'}
+        </section>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div class="p-3 rounded-xl border border-slate-300">
+            <div class="font-bold uppercase text-[10px] text-slate-500">Assinatura Eletrônica do Solicitante</div>
+            ${signer ? `<div class="font-bold mt-1">${safe(signer.nome)}</div><div>CPF: ${safe(signer.cpf || beneficiary.cpf)} • ${signatureDate(signer.dataHora)}</div><div class="font-mono text-[10px] mt-1 break-all">${safe(signer.hash)}</div>` : '<div class="text-slate-400 mt-1">Pendente de assinatura</div>'}
+          </div>
+          <div class="p-3 rounded-xl border border-slate-300">
+            <div class="font-bold uppercase text-[10px] text-slate-500">Autorização Eletrônica da Diretoria</div>
+            ${director ? `<div class="font-bold mt-1">${safe(director.nome)}</div><div>CPF: ${safe(director.cpf || '')} • ${signatureDate(director.dataHora)}</div><div class="font-mono text-[10px] mt-1 break-all">${safe(director.hash)}</div>` : '<div class="text-slate-400 mt-1">Aguardando deliberação</div>'}
+          </div>
+        </div>
+
+        <table class="w-full border-collapse border border-slate-300 text-xs">
+          <thead class="bg-slate-100 font-extrabold uppercase text-[10px]">
+            <tr>
+              <th class="border border-slate-300 p-2 text-left">Município Destino (AL)</th>
+              <th class="border border-slate-300 p-2 text-center">Meias (1x)</th>
+              <th class="border border-slate-300 p-2 text-center">Pernoites (2x)</th>
+              <th class="border border-slate-300 p-2 text-right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${destinations.map(d => {
+              const municipality = DB.municipios.find(m => m.id === d.municipioId);
+              const subtotal = Number(d.subtotal || (Number(d.meias || 0) * Number(d.valorBase || municipality?.valorBase || 0)) + (Number(d.inteiras || 0) * 2 * Number(d.valorBase || municipality?.valorBase || 0)));
+              return `
+                <tr>
+                  <td class="border border-slate-300 p-2 font-semibold">${safe(d.municipioNome || municipality?.nome)}</td>
+                  <td class="border border-slate-300 p-2 text-center">${Number(d.meias || 0)}</td>
+                  <td class="border border-slate-300 p-2 text-center">${Number(d.inteiras || 0)}</td>
+                  <td class="border border-slate-300 p-2 text-right font-semibold">${formatBRL(subtotal)}</td>
+                </tr>`;
+            }).join('')}
+            <tr>
+              <td colspan="3" class="border border-slate-300 p-2 font-semibold">Adicional de Combustível Extra (${Number(fuel.cotas || 0)} cota(s) x ${formatBRL(fuel.valorCota || DB.settings.valorCotaCombustivel || 0)})${fuel.justificativa ? ' — ' + safe(fuel.justificativa) : ''}</td>
+              <td class="border border-slate-300 p-2 text-right font-bold">${formatBRL(fuel.total || 0)}</td>
+            </tr>
+            ${adjustments.map(a => {
+              const isRessarc = a.tipo === 'RESSARCIMENTO';
+              return `
+                <tr class="${isRessarc ? 'bg-emerald-50/70' : 'bg-rose-50/70'}">
+                  <td colspan="3" class="border border-slate-300 p-2 font-semibold ${isRessarc ? 'text-emerald-900' : 'text-rose-900'}">[${safe(a.codigoAjuste)}] ${isRessarc ? 'Ressarcimento ao Solicitante (+)' : 'Devolução à Empresa (-)'} — ${safe(a.motivo)}</td>
+                  <td class="border border-slate-300 p-2 text-right font-bold ${isRessarc ? 'text-emerald-800' : 'text-rose-800'}">${isRessarc ? '+' : '-'} ${formatBRL(a.valor || 0)}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-100">
+              <td colspan="3" class="border border-slate-300 p-2 font-extrabold">TOTAL DA SOLICITAÇÃO</td>
+              <td class="border border-slate-300 p-2 text-right font-extrabold">${formatBRL(getTripDiariasValor(v) + getTripCombustivelValor(v))}</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+
       document.getElementById('voucher-modal')?.classList.remove('hidden');
-      area.classList.add('active-print-surface');
+      area.classList.remove('active-print-surface');
       refreshIcons();
     };
-    window.printVoucherDocument = function() { window.print(); };
+    window.printVoucherDocument = function() {
+      if (typeof window.applyDynamicPageOrientation === 'function') window.applyDynamicPageOrientation('portrait');
+      document.getElementById('calendar-print-area')?.classList.remove('active-print-surface');
+      document.getElementById('voucher-print-area')?.classList.add('active-print-surface');
+      document.body.classList.add('voucher-print-mode');
+      window.addEventListener('afterprint', () => {
+        document.body.classList.remove('voucher-print-mode');
+        document.getElementById('voucher-print-area')?.classList.remove('active-print-surface');
+      }, { once: true });
+      window.print();
+    };
     window.closeVoucherModal = function() {
+      document.body.classList.remove('voucher-print-mode');
       document.getElementById('voucher-print-area')?.classList.remove('active-print-surface');
       document.getElementById('voucher-modal')?.classList.add('hidden');
     };
