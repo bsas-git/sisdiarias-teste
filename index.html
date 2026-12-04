@@ -1758,7 +1758,7 @@
       let seq = Number(idCfg.proximoNumero || 1);
       if (idCfg.zerarSequencialPorAno && Number(idCfg.ultimoAnoSequencial || currentYear) !== currentYear) seq = 1;
       const padded = String(seq).padStart(Math.max(1, Math.min(6, Number(idCfg.padding || 4))), '0');
-      const token = value => String(value || '').replace(/\\{ANO\\}/gi, String(currentYear)).replace(/\\{MES\\}/gi, currentMonth);
+      const token = value => String(value || '').split('{ANO}').join(String(currentYear)).split('{MES}').join(currentMonth);
       return token(idCfg.prefixo) + padded + token(idCfg.sufixo);
     }
 
