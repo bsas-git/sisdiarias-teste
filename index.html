@@ -59,6 +59,10 @@
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; }
+      body:has(#voucher-print-area.active-print-surface) * { visibility: hidden !important; }
+      #voucher-print-area.active-print-surface, #voucher-print-area.active-print-surface * { visibility: visible !important; }
+      #voucher-print-area.active-print-surface { position: absolute; left: 0; top: 0; width: 100%; padding: 12mm !important; }
+      #voucher-modal { position: static !important; display: block !important; background: white !important; padding: 0 !important; }
       #modal-backdrop {
         position: static !important;
         background: transparent !important;
@@ -310,6 +314,19 @@
       </header>
 
       <main id="main-content" class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto"></main>
+    </div>
+  </div>
+
+  <div id="voucher-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/75 p-2 sm:p-5">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-4">
+      <div class="no-print px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider">Espelho Oficial da Solicitação de Diária</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.printVoucherDocument()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">Imprimir / Salvar PDF</button>
+          <button type="button" onclick="window.closeVoucherModal()" class="p-1.5 text-slate-300">Fechar</button>
+        </div>
+      </div>
+      <div id="voucher-print-area" class="p-6 sm:p-8 text-slate-900 text-xs space-y-5"></div>
     </div>
   </div>
 
@@ -1823,7 +1840,7 @@
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                   <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
                     <span class="w-6 h-6 rounded-lg bg-brand text-white flex items-center justify-center text-[11px]">2</span>
-                    <span>Destinos em Alagoas (84 Municípios • A → Z)</span>
+                    <span>Destinos</span>
                   </h2>
                   <button type="button" onclick="window.addTripDestinationRow()" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-sky-50 text-brand hover:bg-sky-100 transition cursor-pointer">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -1864,7 +1881,7 @@
               <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
                 <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 border-b border-slate-100 pb-2.5 flex items-center gap-2">
                   <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center text-[11px]">4</span>
-                  <span>Abastecimento Extra e Justificativa</span>
+                  <span>Abastecimento Extra</span>
                 </h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -1880,8 +1897,15 @@
                       class="w-full px-3.5 py-2.5 border border-rose-300 rounded-xl text-sm" />
                   </div>
                 </div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-brand text-white flex items-center justify-center text-[11px]">5</span>
+                  <span>Justificativa da Viagem</span>
+                </h2>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Justificativa Institucional da Viagem * (até 500 caracteres)</label>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Justificativa Institucional * (até 500 caracteres)</label>
                   <textarea id="trip-justificativa" rows="3" maxlength="500" required placeholder="Descreva o objetivo oficial da viagem..."
                     class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"></textarea>
                 </div>
@@ -1889,30 +1913,10 @@
 
               <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
                 <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 border-b border-slate-100 pb-2.5 flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-brand text-white flex items-center justify-center text-[11px]">5</span>
-                  <span>Ressarcimento / Devolução e Documentos Anexos</span>
+                  <span class="w-6 h-6 rounded-lg bg-brand text-white flex items-center justify-center text-[11px]">6</span>
+                  <span>Documentos Anexos</span>
                 </h2>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Ajuste</label>
-                    <select id="trip-ajuste-tipo" onchange="window.recalcTripSummary()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white">
-                      <option value="NENHUM">Nenhum</option>
-                      <option value="RESSARCIMENTO">Ressarcimento (+)</option>
-                      <option value="DEVOLUCAO">Devolução (-)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Valor (R$)</label>
-                    <input id="trip-ajuste-valor" type="number" min="0" step="0.01" value="0" onchange="window.recalcTripSummary()" oninput="window.recalcTripSummary()"
-                      class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Especificação</label>
-                    <input id="trip-ajuste-motivo" type="text" maxlength="250" placeholder="Ex.: pedágio, devolução parcial..."
-                      class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm" />
-                  </div>
-                </div>
-                <div class="pt-2">
+                <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1.5">Anexos Comprobatórios (PDF ou Imagens)</label>
                   <input id="trip-anexos" type="file" accept="application/pdf,image/*" multiple onchange="window.renderSelectedTripFiles()"
                     class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-brand hover:file:bg-sky-100 cursor-pointer" />
@@ -1930,7 +1934,6 @@
                 <div class="space-y-2.5 text-xs">
                   <div class="flex justify-between"><span class="text-slate-500">Diárias:</span><span id="sum-diarias" class="font-bold text-slate-800">R$ 0,00</span></div>
                   <div class="flex justify-between"><span class="text-slate-500">Combustível Extra:</span><span id="sum-combustivel" class="font-bold text-slate-800">R$ 0,00</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Ajuste (Ressarc./Devol.):</span><span id="sum-ajuste" class="font-bold text-slate-800">R$ 0,00</span></div>
                   <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-100 flex justify-between items-center text-sm font-extrabold">
                     <span class="text-brand uppercase text-xs">Total Líquido</span>
                     <span id="sum-total" class="text-brand text-lg">R$ 0,00</span>
@@ -2032,15 +2035,11 @@
         else justBox.classList.add('hidden');
       }
 
-      const ajTipo = document.getElementById('trip-ajuste-tipo')?.value || 'NENHUM';
-      const ajValRaw = Math.max(0, Number(document.getElementById('trip-ajuste-valor')?.value || 0));
-      const ajSigned = ajTipo === 'RESSARCIMENTO' ? ajValRaw : (ajTipo === 'DEVOLUCAO' ? -ajValRaw : 0);
-      const total = diarias + comb + ajSigned;
+      const total = diarias + comb;
 
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setTxt('sum-diarias', formatBRL(diarias));
       setTxt('sum-combustivel', formatBRL(comb));
-      setTxt('sum-ajuste', (ajSigned >= 0 ? '+' : '-') + formatBRL(Math.abs(ajSigned)));
       setTxt('sum-total', formatBRL(total));
     };
 
@@ -2140,9 +2139,9 @@
         observacao: ''
       } : null;
 
-      const ajTipo = document.getElementById('trip-ajuste-tipo')?.value || 'NENHUM';
-      const ajVal = Math.max(0, Number(document.getElementById('trip-ajuste-valor')?.value || 0));
-      const ajMotivo = String(document.getElementById('trip-ajuste-motivo')?.value || '').trim();
+      const ajTipo = 'NENHUM';
+      const ajVal = 0;
+      const ajMotivo = '';
 
       const nowIso = new Date().toISOString();
       const viagemId = 'vg-' + Date.now();
@@ -2356,6 +2355,53 @@
     };
 
     // DIRETORIA, HISTÓRICO, CANCELAMENTO E ESPELHO OFICIAL
+    window.openTripVoucher = function(tripId) {
+      const v = DB.viagens.find(x => x.id === tripId);
+      if (!v) return;
+      const brand = DB.settings.brand || {};
+      const beneficiary = DB.usuarios.find(x => x.id === v.beneficiarioId);
+      const vehicle = DB.veiculos.find(x => x.id === (v.deslocamento?.veiculoId || ''));
+      const destinations = Array.isArray(v.destinos) ? v.destinos : [];
+      const fuel = v.combustivel || {};
+      const signatures = Array.isArray(v.assinaturas) ? v.assinaturas : [];
+      const signer = signatures.find(x => x.papel === 'SOLICITANTE');
+      const director = signatures.find(x => x.papel === 'DIRETORIA_AUTORIZACAO');
+      const area = document.getElementById('voucher-print-area');
+      if (!area) return;
+      area.innerHTML = `
+        <div class="flex items-start justify-between border-b-2 border-slate-900 pb-4 gap-4">
+          <div class="flex items-center gap-3">${brand.logoDataUrl ? `<img src="${brand.logoDataUrl}" class="w-12 h-12 object-contain border rounded-lg p-1" alt="Logomarca" />` : ''}
+            <div><div class="text-base font-extrabold uppercase">${escapeHTML(brand.companyName || brand.systemName || 'SisDiárias')}</div>
+              <div class="text-[11px] text-slate-600">CNPJ: ${escapeHTML(brand.cnpj || '-')} • ${escapeHTML(brand.address || '')}</div><div class="text-[11px] text-slate-600">${escapeHTML(brand.contact || '')}</div></div>
+          </div>
+          <div class="text-right"><div class="text-[10px] font-extrabold uppercase text-slate-500">Solicitação de Diária</div><div class="text-base font-mono font-extrabold">${escapeHTML(v.identificador)}</div><div class="text-[11px] font-bold mt-1">Status: ${escapeHTML(v.status)}</div></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border">
+          <div><div class="text-[10px] font-extrabold uppercase text-slate-500">Beneficiário</div><div class="font-bold text-sm">${escapeHTML(beneficiary?.nome || '-')}</div><div>CPF: ${escapeHTML(beneficiary?.cpf || '-')} • Setor: ${escapeHTML(getSetorNome(v.setorId))}</div></div>
+          <div><div class="text-[10px] font-extrabold uppercase text-slate-500">Dados Bancários & PIX</div><div>${escapeHTML(beneficiary?.banco || '-')} • Ag: ${escapeHTML(beneficiary?.agencia || '-')} • Conta: ${escapeHTML(beneficiary?.conta || '-')}</div><div>PIX: ${escapeHTML(beneficiary?.chavePix || '-')}</div></div>
+          <div><div class="text-[10px] font-extrabold uppercase text-slate-500">Período da Viagem</div><div>Saída: <strong>${formatDateBR(v.dataSaida)}</strong> • Retorno: <strong>${formatDateBR(v.dataRetorno)}</strong></div></div>
+          <div><div class="text-[10px] font-extrabold uppercase text-slate-500">Deslocamento</div><div>${escapeHTML(v.deslocamento?.meio || 'Não informado')}${vehicle ? ' — ' + escapeHTML(vehicle.marca + ' ' + vehicle.modelo + ' (Placa ' + vehicle.placa + ')') : ''}</div></div>
+        </div>
+        <table class="w-full border-collapse border border-slate-300 text-xs"><thead class="bg-slate-100 font-extrabold uppercase text-[10px]"><tr><th class="border p-2 text-left">Destino</th><th class="border p-2 text-center">Meias</th><th class="border p-2 text-center">Inteiras</th><th class="border p-2 text-right">Subtotal</th></tr></thead>
+          <tbody>${destinations.map(d => `<tr><td class="border p-2 font-semibold">${escapeHTML(d.municipioNome || DB.municipios.find(m => m.id === d.municipioId)?.nome || '-')}</td><td class="border p-2 text-center">${Number(d.meias || 0)}</td><td class="border p-2 text-center">${Number(d.inteiras || 0)}</td><td class="border p-2 text-right font-semibold">${formatBRL(d.subtotal || 0)}</td></tr>`).join('')}
+            <tr><td colspan="3" class="border p-2 font-semibold">Abastecimento Extra (${Number(fuel.cotas || 0)} cota(s))</td><td class="border p-2 text-right font-bold">${formatBRL(fuel.total || 0)}</td></tr></tbody>
+          <tfoot><tr class="bg-slate-100"><td colspan="3" class="border p-2 font-extrabold">TOTAL DA SOLICITAÇÃO</td><td class="border p-2 text-right font-extrabold">${formatBRL(getTripDiariasValor(v) + getTripCombustivelValor(v))}</td></tr></tfoot></table>
+        <div class="p-3 rounded-xl border space-y-1"><div class="text-[10px] font-extrabold uppercase text-slate-500">Justificativa da Viagem</div><div>${escapeHTML(v.justificativa || '-')}</div></div>
+        <div class="p-3 rounded-xl border border-amber-300 bg-amber-50/50 space-y-1"><div class="text-[10px] font-extrabold uppercase text-amber-900">Abastecimento Extra</div><div>${Number(fuel.cotas || 0)} cota(s) = <strong>${formatBRL(fuel.total || 0)}</strong></div><div><strong>Justificativa:</strong> ${escapeHTML(fuel.justificativa || 'Não informada.')}</div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="p-3 rounded-xl border"><div class="font-bold uppercase text-[10px] text-slate-500">Assinatura Eletrônica do Solicitante</div>${signer ? `<div class="font-bold mt-1">${escapeHTML(signer.nome)}</div><div>${new Date(signer.dataHora).toLocaleString('pt-BR')}</div><div class="font-mono text-[10px] break-all">${escapeHTML(signer.hash || '')}</div>` : '<div class="text-slate-400 mt-1">Pendente de assinatura</div>'}</div>
+          <div class="p-3 rounded-xl border"><div class="font-bold uppercase text-[10px] text-slate-500">Autorização Eletrônica da Diretoria</div>${director ? `<div class="font-bold mt-1">${escapeHTML(director.nome)}</div><div>${new Date(director.dataHora).toLocaleString('pt-BR')}</div><div class="font-mono text-[10px] break-all">${escapeHTML(director.hash || '')}</div>` : '<div class="text-slate-400 mt-1">Aguardando deliberação</div>'}</div>
+        </div>`;
+      document.getElementById('voucher-modal')?.classList.remove('hidden');
+      area.classList.add('active-print-surface');
+      refreshIcons();
+    };
+    window.printVoucherDocument = function() { window.print(); };
+    window.closeVoucherModal = function() {
+      document.getElementById('voucher-print-area')?.classList.remove('active-print-surface');
+      document.getElementById('voucher-modal')?.classList.add('hidden');
+    };
+
     function renderDiretoria(container) {
       const pendentes = DB.viagens
         .filter(v => v.status === 'AGUARDANDO_DIRETORIA')
