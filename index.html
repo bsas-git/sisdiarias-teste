@@ -76,7 +76,8 @@
       body.voucher-print-mode #voucher-print-area.active-print-surface * { visibility: visible !important; }
       body.voucher-print-mode #voucher-print-area section,
       body.voucher-print-mode #voucher-print-area table,
-      body.voucher-print-mode #voucher-print-area .grid { break-inside: avoid; page-break-inside: avoid; }
+      body.voucher-print-mode #voucher-print-area .grid,
+      body.voucher-print-mode #voucher-print-area tr { break-inside: avoid; page-break-inside: avoid; }
       body.voucher-print-mode .no-print { display: none !important; }
     }
   </style>
@@ -2438,7 +2439,7 @@
         <section class="p-3.5 rounded-xl border border-amber-300 bg-amber-50/50 space-y-1">
           <div class="text-[10px] font-extrabold uppercase text-amber-900">Abastecimento Extra</div>
           <div class="font-semibold text-slate-900">${Number(fuel.cotas || 0)} cota(s) x ${formatBRL(fuel.valorCota || DB.settings.valorCotaCombustivel || 0)} = <strong>${formatBRL(fuel.total || 0)}</strong></div>
-          <div class="text-[11px] text-slate-700"><strong>Justificativa do Abastecimento Extra:</strong> ${safe(fuel.justificativa === '' ? 'Não informada.' : fuel.justificativa)}</div>
+          <div class="text-[11px] text-slate-700"><strong>Justificativa do Abastecimento Extra:</strong> ${safe(fuel.justificativa || 'Não informada.')}</div>
         </section>
 
         <section class="p-3.5 rounded-xl border border-slate-300 space-y-2">
