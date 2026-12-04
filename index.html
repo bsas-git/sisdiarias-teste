@@ -1752,14 +1752,14 @@
 
     // NOVA SOLICITAÇÃO
     function buildNextIdentifierPreview() {
-      const idCfg = DB.settings.identifier || { prefixo: 'DIAR', sufixo: 'AL', padding: 4, proximoNumero: 1, zerarSequencialPorAno: true, ultimoAnoSequencial: 2026 };
+      const idCfg = DB.settings.identifier || { prefixo: 'DIAR', sufixo: 'AL', padding: 4, proximoNumero: 1, zerarSequencialPorAno: true, ultimoAnoSequencial: new Date().getFullYear() };
       const currentYear = new Date().getFullYear();
+      const currentMonth = String(new Date().getMonth() + 1).padStart(2, '0');
       let seq = Number(idCfg.proximoNumero || 1);
-      if (idCfg.zerarSequencialPorAno && Number(idCfg.ultimoAnoSequencial || currentYear) !== currentYear) {
-        seq = 1;
-      }
-      const padded = String(seq).padStart(Math.max(1, Number(idCfg.padding || 4)), '0');
-      return [idCfg.prefixo, padded, idCfg.sufixo].filter(Boolean).join('-');
+      if (idCfg.zerarSequencialPorAno && Number(idCfg.ultimoAnoSequencial || currentYear) !== currentYear) seq = 1;
+      const padded = String(seq).padStart(Math.max(1, Math.min(6, Number(idCfg.padding || 4))), '0');
+      const token = value => String(value || '').replace(/\\{ANO\\}/gi, String(currentYear)).replace(/\\{MES\\}/gi, currentMonth);
+      return token(idCfg.prefixo) + padded + token(idCfg.sufixo);
     }
 
     function renderNovaSolicitacao(container) {
@@ -3317,7 +3317,7 @@
 
     // CONFIGURAÇÕES DO SISTEMA — SEÇÕES INDEPENDENTES
     function renderConfiguracoes(container) {
-      const tab = DB.activeConfigTab || 'identidade';
+      const tab = ['identidade', 'identificador', 'operacionais'].includes(DB.activeConfigTab) ? DB.activeConfigTab : 'identidade';
       const idCfg = DB.settings.identifier || {};
       const pwCfg = DB.settings.passwordPolicy || {};
       const brand = DB.branding || {};
